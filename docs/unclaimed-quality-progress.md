@@ -776,3 +776,10 @@ queue still blocked on credentials.
 - Cron run: 198 published, **1 needing work**, 1 audited, **0 fixed / 0 written**. hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, gap `missingTags`) skipped with `no_local_shadow_profile_for_candidate` (recurring since 11-19). Parked: 10 published / 0 needing work; including parked, 208 published / 1 needing work; `totalMissingPhone` 30 (not scored as gaps).
 - Nothing written to EventFlow, no crawl budget spent by this session, no code changes.
 - **Still open (owner):** hensolcastle shadow profile (the only queue item, blocked for 9 days); the ~30 profiles with no public phone; `BRAVE_API_KEY` / `BRAVE_PERSISTENCE_ALLOWED` on `supplier-bot-quality-audit`; snappr.com listing; michellehuggleston 2 MB limit; packages-from-site; `website` correction; Cassowary candidate bookkeeping.
+
+**2026-11-28 (scheduled, unattended)** — Read the 2026-11-28 14:00 UTC cron run (deployment `be46a0f6-...`); 0 fixed. No re-crawl from this sandbox (the Railway cron is the runner).
+
+- Activity check: no open PRs; no commits in the last ~24h except the 11-27 handoff docs PR (#143). Nothing mid-iteration.
+- Cron run: 203 published, **0 needing work**, 0 audited, **0 fixed / 0 written**. Parked: 5 published / 1 needing work (hensolcastle, `missingTags`, still blocked on `no_local_shadow_profile_for_candidate`); including parked, 208 published / 1 needing work; `totalMissingPhone` 30 (not scored as gaps).
+- Nothing written to EventFlow, no crawl budget spent by this session, no code changes.
+- **Still open (owner):** hensolcastle shadow profile; the ~30 profiles with no public phone; `BRAVE_API_KEY` / `BRAVE_PERSISTENCE_ALLOWED` on `supplier-bot-quality-audit`; snappr.com listing; michellehuggleston 2 MB limit; packages-from-site; `website` correction; Cassowary candidate bookkeeping.
