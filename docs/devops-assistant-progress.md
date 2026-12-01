@@ -109,6 +109,28 @@ whole point of Shadow-first design is caution before real supplier contact.
 
 ## Session log
 
+### 2026-11-30
+
+Cycle with one small change. Used the pre-provisioned clone; restarted the
+branch from `origin/main` (d59692f4; #139 had merged). No open PRs; the only
+recent commits on main are the other routine's unclaimed-quality handoff merges
+(#142-#144), so no live manual work to collide with. Left every other branch
+alone. Latest `verify` check-run on main: success.
+
+- `npm audit`: 11 vulns (8 moderate, 1 high, 2 critical), all dev-only
+  (`npm audit --omit=dev`: 0). `npm audit fix --package-lock-only` (lockfile
+  only, no package.json change) cut it to 3 (1 moderate, 2 critical): the
+  remaining critical pair is `tinypool` via `vitest`, fixable only by a
+  vitest 3 -> 5 major bump (`--force`), deliberately not taken.
+- `npm outdated`: 16 packages behind, mostly majors (eslint 10, typescript 7,
+  vitest 5, mongodb 7, ioredis 6, pino 10); minors available for bullmq,
+  express 5.3.0, mongodb 6.22, tsx, typescript-eslint. Not bumped.
+- `npm run check` before and after the lockfile change: Test Files 67 passed,
+  Tests 574 passed, `tsc` build clean.
+- Independent review: lockfile diff re-read cold; only registry.npmjs.org
+  resolved URLs, one new transitive package (`@isaacs/nonrecursive-glob-match`),
+  version bumps of vite/typescript-eslint/minimatch only. No code touched.
+
 ### 2026-11-21
 
 Quiet cycle. Used the pre-provisioned clone; restarted the branch from
