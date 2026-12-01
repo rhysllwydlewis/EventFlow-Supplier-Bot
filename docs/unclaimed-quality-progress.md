@@ -790,3 +790,10 @@ queue still blocked on credentials.
 - Cron run: 207 published, **0 needing work**, 0 audited, **0 fixed / 0 written**. Parked: 1 published / 1 needing work (hensolcastle, `missingTags`, still `no_local_shadow_profile_for_candidate`); including parked, 208 published / 1 needing work; `totalMissingPhone` 30 (not scored as gaps).
 - Nothing written to EventFlow, no crawl budget spent by this session, no code changes.
 - **Still open (owner):** hensolcastle shadow profile; the ~30 profiles with no public phone; `BRAVE_API_KEY` / `BRAVE_PERSISTENCE_ALLOWED` on `supplier-bot-quality-audit`; snappr.com listing; michellehuggleston 2 MB limit; packages-from-site; `website` correction; Cassowary candidate bookkeeping.
+
+**2026-12-01 (scheduled, unattended)** — Read the 2026-12-01 14:04 UTC cron run (deployment `061f1408-...`, commit cbe502a); queue empty, nothing to fix. No re-crawl from this sandbox (the Railway cron is the runner).
+
+- Activity check: no open PRs; only the 11-30 handoff docs PR (#146) in the last ~30h. Nothing mid-iteration.
+- Cron run: 207 published, **0 needing work**, 0 audited, **0 fixed / 0 written**. Parked: 1 published / 1 needing work (hensolcastle, `missingTags`, still blocked on `no_local_shadow_profile_for_candidate`); including parked, 208 published / 1 needing work; `totalMissingPhone` 30 (not scored as gaps).
+- Nothing written to EventFlow, no crawl budget spent by this session, no code changes.
+- **Still open (owner):** hensolcastle shadow profile; the ~30 profiles with no public phone; `BRAVE_API_KEY` / `BRAVE_PERSISTENCE_ALLOWED` on `supplier-bot-quality-audit`; snappr.com listing; michellehuggleston 2 MB limit; packages-from-site; `website` correction; Cassowary candidate bookkeeping.
