@@ -109,6 +109,23 @@ whole point of Shadow-first design is caution before real supplier contact.
 
 ## Session log
 
+### 2026-12-03 — quiet cycle
+
+No code work. Used the pre-provisioned clone; restarted the branch from
+`origin/main` (9bffbbc4). No open PRs; main's only commits since the last entry
+are the other routine's docs-only unclaimed-quality handoffs (#146-#148), so no
+live manual work to collide with. Other `claude/*` branches left alone.
+
+- `npm audit`: 4 vulns (1 moderate, 3 critical), all dev-only
+  (`npm audit --omit=dev`: 0). Up from 3 on 2026-11-30 (one new critical);
+  fixable only via the vitest major bump, still deliberately not taken.
+- `npm outdated`: 16 packages behind (majors as on 2026-11-30); none bumped.
+- `npm run check`: Test Files 67 passed (67), Tests 574 passed (574), `tsc`
+  build clean.
+- Probe: latest `verify` check-run on main 9bffbbc4: completed / success.
+- Newly examined: audit count drift (3 -> 4) and the full branch list
+  (30+ stale `claude/*` branches, none touched).
+
 ### 2026-11-30
 
 Cycle with one small change. Used the pre-provisioned clone; restarted the
