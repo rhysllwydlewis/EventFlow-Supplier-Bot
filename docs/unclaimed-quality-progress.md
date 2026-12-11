@@ -846,3 +846,10 @@ queue still blocked on credentials.
 - Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored as gaps). Unchanged: hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags` only), still blocked on no local shadow profile for its candidate, so a re-crawl could not be refreshed. Skipped to save crawl budget.
 - 0 fixed / 0 written, no code changes, no crawl budget spent.
 - **Still open (owner):** hensolcastle shadow profile; the ~30 profiles with no public phone; `BRAVE_API_KEY` / `BRAVE_PERSISTENCE_ALLOWED` on `supplier-bot-quality-audit`; snappr.com listing; michellehuggleston 2 MB limit; packages-from-site; `website` correction; Cassowary candidate bookkeeping.
+
+**2026-12-11 (scheduled, unattended)** — Pulled the audit queue live from this sandbox (signed read-only call, `limit: 10`); no re-crawl and nothing written.
+
+- Activity check: no open PRs; last commit was the 12-10 session-log PR (#157). Nothing mid-iteration.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored as gaps). Unchanged: hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags` only), still blocked on no local shadow profile for its candidate, so a re-crawl could not be refreshed. Skipped to save crawl budget.
+- 0 fixed / 0 written, no code changes, no crawl budget spent.
+- **Still open (owner):** hensolcastle shadow profile; the ~30 profiles with no public phone; `BRAVE_API_KEY` / `BRAVE_PERSISTENCE_ALLOWED` on `supplier-bot-quality-audit`; snappr.com listing; michellehuggleston 2 MB limit; packages-from-site; `website` correction; Cassowary candidate bookkeeping.
