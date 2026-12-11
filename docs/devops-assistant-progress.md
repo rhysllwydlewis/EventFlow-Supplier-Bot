@@ -109,6 +109,23 @@ whole point of Shadow-first design is caution before real supplier contact.
 
 ## Session log
 
+### 2026-12-10 — quiet cycle
+
+No code work. Used the pre-provisioned clone; develop branch is
+`claude/confident-ritchie-1swbaa` (session-mandated), already level with
+`origin/main` (ecaea3d1). No open PRs; main's only changes since 2026-12-04 are
+the other routine's `docs/unclaimed-quality-progress.md` log merges, so no live
+manual work to collide with. Other `claude/*` branches left alone.
+
+- `npm audit`: 6 vulns (1 low, 1 moderate, 4 critical), up from 4 on
+  2026-12-03; `npm audit --omit=dev` still reports no prod vulns. Fix still
+  needs the vitest major bump (`--force`), deliberately not taken.
+- `npm outdated`: 17 packages behind (16 on 2026-12-03); none bumped.
+- `npm run check` (after `npm ci`): Test Files 67 passed (67), Tests 574 passed
+  (574), `tsc` build clean.
+- Probe: `verify` check-run on main ecaea3d1: completed / success.
+- Newly examined: audit drift 4 -> 6 and outdated 16 -> 17 since last entry.
+
 ### 2026-12-03 — quiet cycle
 
 No code work. Used the pre-provisioned clone; restarted the branch from
