@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-12T080831Z",
+  "startedAt": "2026-12-12T08:08:31.971Z",
+  "applied": true,
+  "controlHost": "supplier-bot-control-production.up.railway.app",
+  "railway": {
+    "checkedAt": "2026-12-12T08:08:18.000Z",
+    "services": [
+      {
+        "name": "supplier-bot-control",
+        "status": "SUCCESS",
+        "commit": "55452153",
+        "deployedAt": "2026-12-11T18:10:07.083Z"
+      },
+      {
+        "name": "supplier-bot-worker",
+        "status": "SUCCESS",
+        "commit": "55452153",
+        "deployedAt": "2026-12-11T18:10:07.084Z"
+      }
+    ],
+    "recentErrors": {
+      "count": 4,
+      "windowHours": 24,
+      "samples": [
+        "control 2026-12-11T18:15Z Failed to refresh public Phase 3 progress: ENOENT rename /app/public/phase3-progress.json.tmp -> phase3-progress.json",
+        "control 2026-12-11T18:30Z Failed to refresh public Phase 3 progress: ENOENT rename /app/public/phase3-progress.json.tmp -> phase3-progress.json",
+        "control 2026-12-11T18:45Z One-profile EventFlow pilot reconcile failed: ENOENT rename phase3-progress.json.tmp"
+      ]
+    },
+    "notes": [
+      "Ignored routine npm SIGTERM shutdown noise from old containers at deploy 18:10Z (10 lines per service)",
+      "Worker: 0 error lines; control ENOENT errors all within 40min after deploy, none since",
+      "Worker log fetch capped at 500 newest lines (last ~1h); older errors checked via railql query"
+    ]
+  },
+  "finishedAt": "2026-12-12T08:08:32.622Z",
+  "botVersion": "0.8.0",
+  "settings": {
+    "id": "global",
+    "mode": "live",
+    "runState": "running",
+    "discoveryEnabled": true,
+    "publishingEnabled": true,
+    "refreshEnabled": true,
+    "claimNoticesEnabled": true,
+    "marketingEnabled": false,
+    "seoIndexingEnabled": true,
+    "dailyTarget": 10,
+    "dailyHardLimit": 30,
+    "maxCrawlsPerDay": 100,
+    "minimumPublicationQuality": 75,
+    "softAiSpendGbpPerDay": 5,
+    "hardAiSpendGbpPerDay": 10,
+    "activeCampaignId": "campaign_south_wales_venues_pilot",
+    "updatedAt": "2026-10-05T17:23:31.709Z",
+    "updatedBy": "ai-supervisor"
+  },
+  "supervisor": {
+    "lastCycleAt": "2026-12-12T05:23:25.959Z",
+    "lastKind": "ai_skipped",
+    "lastSkippedReason": "call_failed"
+  },
+  "queues": {
+    "orchestration": {
+      "waiting": 0,
+      "failed": 1
+    },
+    "discovery": {
+      "waiting": 0,
+      "failed": 29
+    },
+    "crawl": {
+      "waiting": 0,
+      "failed": 14
+    },
+    "browserCrawl": {
+      "waiting": 0,
+      "failed": 1
+    },
+    "extraction": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "enrichment": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "compliance": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "composition": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "quality": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "publication": {
+      "waiting": 0,
+      "failed": 150
+    },
+    "refresh": {
+      "waiting": 0,
+      "failed": 0
+    }
+  },
+  "metrics": {
+    "candidatesToday": 0,
+    "crawlsToday": 0,
+    "aiReservedGbp": 0,
+    "aiCallsToday": 0,
+    "aiInputTokensToday": 0,
+    "aiOutputTokensToday": 0,
+    "aiEstimatedCostGbpToday": 0,
+    "braveSearchesToday": 3,
+    "braveResultsSeenToday": 0
+  },
+  "compliance": {
+    "totalProfiles": 739,
+    "assessed": 739,
+    "pending": 0,
+    "publicationEligible": 197,
+    "review": 44,
+    "blocked": 513,
+    "seoReady": 182
+  },
+  "findings": [
+    {
+      "severity": "warn",
+      "code": "supervisor_skipped",
+      "message": "last supervisor cycle was skipped: call_failed"
+    },
+    {
+      "severity": "warn",
+      "code": "railway_errors",
+      "message": "4 error log lines in the last 24h"
+    }
+  ],
+  "recommendations": [],
+  "counts": {
+    "pending": 0,
+    "approved": 0,
+    "dismissed": 0,
+    "escalated": 0
+  },
+  "ownerQueue": [],
+  "notifyOwner": {
+    "needed": false,
+    "reasons": []
+  },
+  "lastOwnerNotifiedAt": "2026-10-10T12:00:15.860Z"
+}
