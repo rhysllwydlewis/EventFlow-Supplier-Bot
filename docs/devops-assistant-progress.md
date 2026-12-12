@@ -985,3 +985,25 @@ vitest 5, typescript 7, mongodb 7, pino 10, ioredis 6); not pursued.
 Independent review: DEGRADED (Codex review still "running" with no result when
 CI went green; self-review only: lockfile diff read cold — 3 version bumps, no
 new packages or resolved-URL changes).
+
+### 2026-12-12 — mongodb driver 6 -> 7 (prod audit critical)
+
+Restarted branch from `origin/main` (55452153). No open PRs; main's only recent
+commits are the other routine's `docs/unclaimed-quality-progress.md` logs, so no
+manual work to collide with.
+
+- `npm audit --omit=dev` was **no longer 0**: 1 critical, `mongodb` <=7.9.0
+  (GHSA-qmhq-mh7j-xr7c SRV redirect, GHSA-77w5-j825-v4qm timeout reply leak,
+  GHSA-c5cf-gf4q-92vj OIDC). Fixed by bumping `mongodb` `^6.19.0` -> `^7.10.0`
+  (lockfile: bson 7, mongodb-connection-string-url 7, whatwg-url 15 and
+  friends; all registry.npmjs.org). After: `npm audit --omit=dev` = "found 0
+  vulnerabilities". Node 22 satisfies mongodb 7's `>=20.19` engine (Dockerfile
+  and CI both node 22). `src/lib/mongo.ts` MongoClient options are all still
+  valid in v7; tsc build clean.
+- Full `npm audit`: still dev-only vitest/tinypool criticals (needs vitest major).
+- `npm outdated`: 17 behind (16 after this bump expected); none else bumped.
+- `npm run check`: Test Files 67 passed (67), Tests 574 passed (574), build ok.
+  Caveat: tests use a fake Mongo; no real-database smoke test was possible here,
+  so watch the first Railway deploy for connection errors.
+- Probe: `verify` check-run on main 55452153 completed / success.
+- Not safety-limit code (no caps/gates/compliance thresholds touched).
