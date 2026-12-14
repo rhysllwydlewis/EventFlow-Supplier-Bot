@@ -1007,3 +1007,24 @@ manual work to collide with.
   so watch the first Railway deploy for connection errors.
 - Probe: `verify` check-run on main 55452153 completed / success.
 - Not safety-limit code (no caps/gates/compliance thresholds touched).
+
+### 2026-12-13 — quiet cycle (mongodb 7 deploy confirmed)
+
+No code work. Restarted branch from `origin/main` (4e98fcc6; #159 had merged).
+No open PRs; main's only commits since the last entry are the other routine's
+docs-only unclaimed-quality handoff (#160), so no live manual work to collide
+with. Other `claude/*` branches left alone.
+
+- `npm audit`: 5 vulns (1 low, 1 moderate, 3 critical), down from 6 on
+  2026-12-10; `npm audit --omit=dev`: "found 0 vulnerabilities". Remainder is
+  dev-only (vitest/tinypool), fix still needs the vitest major bump, not taken.
+- `npm outdated`: 17 packages behind (table lines incl. header); none bumped.
+- `npm run check` (after `npm ci`): Test Files 67 passed, Tests 574 passed
+  (574), `tsc` build clean.
+- Probe: `verify` check-run on main 4e98fcc6 completed / success. GitHub
+  deployments: the production deployment for fda4d48c (the mongodb 6 -> 7 bump,
+  2026-12-12 09:08Z) reached `success` at 09:09:30Z and the next deployment
+  (4e98fcc6) reached `success` too, so the 2026-12-12 "watch the first Railway
+  deploy" caveat is cleared at the deploy-status level (runtime Mongo
+  connectivity logs not inspected).
+- Newly examined: deployment statuses for the mongodb 7 commit; audit drift 6 -> 5.
