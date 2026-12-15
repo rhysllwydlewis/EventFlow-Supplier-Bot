@@ -29,7 +29,7 @@ const baseProfile: ShadowProfile = {
 const enrichment: AiEnrichment = {
   businessName: { value: 'Example Venue Cardiff', evidenceIds: ['evidence_1'] },
   location: { value: 'Cardiff', evidenceIds: ['evidence_1'] },
-  description: { value: 'Original EventFlow summary based on the supplied business evidence.', evidenceIds: ['evidence_1'] },
+  description: { value: 'Original Event-Flow.co.uk summary based on the supplied business evidence.', evidenceIds: ['evidence_1'] },
   services: [
     { value: 'Wedding receptions', evidenceIds: ['evidence_1'] },
     { value: 'Invented service', evidenceIds: ['evidence_unknown'] },

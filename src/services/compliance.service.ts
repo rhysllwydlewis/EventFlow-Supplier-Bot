@@ -127,7 +127,7 @@ export function assessShadowProfileCompliance(input: {
     fallbacks.push({
       field: 'description',
       action: 'deterministic_eventflow_summary',
-      reason: 'Semantic enrichment was too similar to source wording, so original EventFlow fallback prose was retained.',
+      reason: 'Semantic enrichment was too similar to source wording, so original Event-Flow.co.uk fallback prose was retained.',
     });
   }
 

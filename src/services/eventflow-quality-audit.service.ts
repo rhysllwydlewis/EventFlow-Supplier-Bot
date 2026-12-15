@@ -124,7 +124,7 @@ export async function fetchAuditQueue(
     return { status: 'fetched', ...parsed };
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'eventflow_audit_queue_fetch_failed';
-    logger.error({ err: error }, 'EventFlow audit-queue fetch failed');
+    logger.error({ err: error }, 'Event-Flow.co.uk audit-queue fetch failed');
     return { status: 'failed', reason };
   } finally {
     clearTimeout(timeout);
@@ -221,7 +221,7 @@ export async function refreshEventFlowSupplierData(input: {
     return { status: 'refreshed', supplierId: parsed.supplierId, slug: parsed.slug };
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'eventflow_quality_refresh_failed';
-    logger.error({ err: error, candidateId: profile.candidateId }, 'EventFlow quality-audit refresh failed');
+    logger.error({ err: error, candidateId: profile.candidateId }, 'Event-Flow.co.uk quality-audit refresh failed');
     await recordAuditEvent('eventflow-quality-audit', 'eventflow.quality_refresh_failed', {
       candidateId: profile.candidateId,
       reason,

@@ -56,7 +56,7 @@ async function markIneligible(candidateId: string, reason: string): Promise<void
   // requires an authenticated session to /api/publication-diagnostics --
   // unavailable to, for example, a one-off deploy-time migration with no
   // interactive login of its own. This is visible in plain deploy logs.
-  logger.warn({ candidateId, reason }, 'EventFlow publication: candidate marked ineligible');
+  logger.warn({ candidateId, reason }, 'Event-Flow.co.uk publication: candidate marked ineligible');
 }
 
 function publicationControlBlockReason(settings: {
@@ -156,7 +156,7 @@ export async function processEventFlowPublication(candidateId: string): Promise<
       // category_mismatch_with_content, location_outside_target_region, ...)
       // -- that detail lives only in compliance.reasons, otherwise visible
       // solely via an authenticated /api/compliance-assessments session.
-      logger.warn({ candidateId, reasons: compliance.reasons }, 'EventFlow publication: compliance reasons for ineligible candidate');
+      logger.warn({ candidateId, reasons: compliance.reasons }, 'Event-Flow.co.uk publication: compliance reasons for ineligible candidate');
       await markIneligible(candidateId, `compliance_${compliance.status}`);
       return { skipped: true, reason: 'compliance_not_publication_eligible' };
     }
@@ -206,7 +206,7 @@ export async function processEventFlowPublication(candidateId: string): Promise<
           incrementAttempts: true,
           nextRetryAt: retryAt(1),
         });
-        throw new Error('EventFlow publication succeeded without a public profile path');
+        throw new Error('Event-Flow.co.uk publication succeeded without a public profile path');
       }
       await saveEventFlowIngestionState({
         candidateId,
@@ -236,7 +236,7 @@ export async function processEventFlowPublication(candidateId: string): Promise<
       return result;
     }
     if (result.status !== 'failed') {
-      throw new Error(`Unexpected EventFlow ingestion result: ${result.status}`);
+      throw new Error(`Unexpected Event-Flow.co.uk ingestion result: ${result.status}`);
     }
 
     const previous = await getEventFlowIngestion(candidateId);
@@ -248,6 +248,6 @@ export async function processEventFlowPublication(candidateId: string): Promise<
       incrementAttempts: true,
       nextRetryAt: retryAt(nextAttempt),
     });
-    throw new Error(`EventFlow publication failed: ${result.reason}`);
+    throw new Error(`Event-Flow.co.uk publication failed: ${result.reason}`);
   });
 }

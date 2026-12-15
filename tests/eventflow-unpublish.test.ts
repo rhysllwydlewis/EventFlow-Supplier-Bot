@@ -26,7 +26,7 @@ function jsonResponse(status: number, body: unknown): Response {
 
 const { unpublishFromEventFlow } = await import('../src/services/eventflow-unpublish.service.js');
 
-describe('EventFlow unpublish client', () => {
+describe('Event-Flow.co.uk unpublish client', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     // Not restoreAllMocks(): that would reset recordAuditEvent's

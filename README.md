@@ -1,12 +1,12 @@
-# EventFlow Supplier Bot
+# Event-Flow.co.uk Supplier Bot
 
-Standalone autonomous supplier discovery and Shadow-profile composition service for EventFlow.
+Standalone autonomous supplier discovery and Shadow-profile composition service for Event-Flow.co.uk.
 
 ## Phase 1 status
 
-The bot can run independently of EventFlow production. It supports campaign planning, bounded discovery, suppression/deduplication, safe HTTP crawling, JS-heavy-site browser fallback, deterministic extraction, evidence-bound AI enrichment, quality/compliance scoring, Shadow reviews, retries and reconciliation.
+The bot can run independently of Event-Flow.co.uk production. It supports campaign planning, bounded discovery, suppression/deduplication, safe HTTP crawling, JS-heavy-site browser fallback, deterministic extraction, evidence-bound AI enrichment, quality/compliance scoring, Shadow reviews, retries and reconciliation.
 
-There is intentionally no EventFlow production write path until Phase 2.
+There is intentionally no Event-Flow.co.uk production write path until Phase 2.
 
 ## Services
 

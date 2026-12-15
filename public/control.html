@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EventFlow Supplier Bot</title>
+  <title>Event-Flow.co.uk Supplier Bot</title>
   <style>
     :root { color-scheme:light; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f5f6f8; color:#14161a; }
     * { box-sizing:border-box; }
@@ -83,7 +83,7 @@
 <body>
   <section id="loginView" class="login hidden">
     <form id="loginForm" class="login-card">
-      <h1>Supplier Bot</h1><p>EventFlow autonomous supplier acquisition control centre.</p>
+      <h1>Supplier Bot</h1><p>Event-Flow.co.uk autonomous supplier acquisition control centre.</p>
       <label>Admin key<input id="adminKey" type="password" autocomplete="current-password" required></label>
       <button class="primary" type="submit">Sign in</button><div id="loginError" class="error"></div>
     </form>
@@ -91,7 +91,7 @@
 
   <main id="appView" class="shell hidden">
     <header class="topbar">
-      <div class="brand"><h1>EventFlow Supplier Bot</h1><p>Autonomous acquisition · controlled by guardrails</p></div>
+      <div class="brand"><h1>Event-Flow.co.uk Supplier Bot</h1><p>Autonomous acquisition · controlled by guardrails</p></div>
       <div class="top-actions"><div class="pill"><span id="statusDot" class="dot"></span><span id="statusText">Loading</span></div><button id="refreshBtn">Refresh</button><button id="logoutBtn">Sign out</button></div>
     </header>
 
@@ -107,7 +107,7 @@
         <h2>Bot controls</h2>
         <div class="controls"><button id="playBtn" class="primary">▶ Run</button><button id="pauseBtn">Ⅱ Pause</button><button id="drainBtn">Drain safely</button><button id="runNowBtn">Run planning cycle now</button><button id="stopBtn" class="danger">Emergency stop</button><button id="hardResetBtn" class="danger">Hard reset</button></div>
         <div id="controlFeedback" class="feedback" aria-live="polite"></div>
-        <div class="notice">Shadow mode researches real suppliers without publishing anything to EventFlow. Discovery URLs, pages visited and supplier-site media references are retained for authenticated review. Brave discovery persistence remains capability-gated; manual seed URLs let the full Shadow pipeline be tested independently.</div>
+        <div class="notice">Shadow mode researches real suppliers without publishing anything to Event-Flow.co.uk. Discovery URLs, pages visited and supplier-site media references are retained for authenticated review. Brave discovery persistence remains capability-gated; manual seed URLs let the full Shadow pipeline be tested independently.</div>
         <div class="notice">Hard reset permanently deletes all candidates, Shadow profiles, compliance assessments and publication history so you can start again. Settings, campaigns and suppression decisions are kept.</div>
       </div>
 
@@ -217,7 +217,7 @@
         <div class="table-wrap"><table class="review-table"><thead><tr><th>Business</th><th>Website</th><th>Photos</th><th>Category</th><th>Location</th><th>Quality</th><th>Compliance</th><th>Publish</th><th>SEO</th><th>Similarity</th><th>Reason</th><th></th></tr></thead><tbody id="shadowRows"></tbody></table></div>
       </div>
       <div class="card span-6">
-        <div class="section-head"><div><h2>Published to EventFlow</h2><p class="muted">Live on your website.</p></div></div>
+        <div class="section-head"><div><h2>Published to Event-Flow.co.uk</h2><p class="muted">Live on your website.</p></div></div>
         <div class="table-wrap"><table><thead><tr><th>Business</th><th>Live page</th><th>Source</th><th>Published</th></tr></thead><tbody id="publishedRows"></tbody></table></div>
       </div>
       <div class="card span-6">
@@ -225,7 +225,7 @@
         <div class="table-wrap"><table><thead><tr><th>Business</th><th>Domain</th><th>Removed</th></tr></thead><tbody id="removedRows"></tbody></table></div>
       </div>
       <div class="card span-6">
-        <div class="section-head"><div><h2>Blocked</h2><p class="muted">EventFlow already has a supplier with this website — publishing was safely refused, no duplicate was created.</p></div></div>
+        <div class="section-head"><div><h2>Blocked</h2><p class="muted">Event-Flow.co.uk already has a supplier with this website — publishing was safely refused, no duplicate was created.</p></div></div>
         <div class="table-wrap"><table><thead><tr><th>Business</th><th>Website</th><th>Blocked</th></tr></thead><tbody id="blockedRows"></tbody></table></div>
       </div>
     </section>
@@ -313,7 +313,7 @@ async function refresh(){
   }
   $('workerMetric').textContent=status.workerHealthy?'Healthy':'Offline';$('modeMetric').textContent=s.mode.replaceAll('_',' ');$('todayMetric').textContent=status.metrics?.candidatesToday??0;$('crawlMetric').textContent=status.metrics?.crawlsToday??0;$('aiCallsMetric').textContent=status.metrics?.aiCallsToday??0;$('aiCostMetric').textContent=money(status.metrics?.aiEstimatedCostGbpToday);$('aiReservedMetric').textContent=money(status.metrics?.aiReservedGbp);$('capMetric').textContent=s.dailyHardLimit;
   $('publishReadyMetric').textContent=overview.publicationEligible??0;$('reviewMetric').textContent=overview.review??0;$('pendingMetric').textContent=overview.pending??0;$('blockedMetric').textContent=overview.blocked??0;$('seoReadyMetric').textContent=overview.seoReady??0;$('complianceScope').textContent=`${overview.assessed??0} assessed of ${overview.totalProfiles??0} profiles`;
-  const p=status.providerCapabilities;$('providerInfo').textContent=`OpenAI ${p.openAiConfigured?'configured':'not configured'} · Brave ${p.braveConfigured?'configured':'not configured'} · persistence ${p.bravePersistenceAllowed?'allowed':'gated'} · EventFlow ${p.eventFlowIntegrationConfigured?'configured':'not configured'}`;
+  const p=status.providerCapabilities;$('providerInfo').textContent=`OpenAI ${p.openAiConfigured?'configured':'not configured'} · Brave ${p.braveConfigured?'configured':'not configured'} · persistence ${p.bravePersistenceAllowed?'allowed':'gated'} · Event-Flow.co.uk ${p.eventFlowIntegrationConfigured?'configured':'not configured'}`;
   const pm=phase3.metrics||{};const run=phase3.run;const phase3State=run?.status||'pending';const candidateTotal=pm.candidateCount||0;const duplicateTotal=(pm.probableDuplicates||0)+(pm.strongDuplicates||0);const duplicatePct=candidateTotal?Math.round((duplicateTotal/candidateTotal)*1000)/10:0;const target=run?.targetCandidates||100;
   $('phase3Status').textContent=run?phase3State.replaceAll('_',' '):'Not started';$('phase3Status').className=`status ${escapeHtml(phase3State)}`;$('phase3Candidates').textContent=`${candidateTotal}/${target}`;$('phase3Profiles').textContent=pm.shadowProfileCount||0;$('phase3Quality').textContent=`${Math.round(pm.averagePublicationQuality||0)}%`;$('phase3Evidence').textContent=`${Math.round(pm.evidenceCoveragePct||0)}%`;$('phase3Media').textContent=`${Math.round(pm.imageCoveragePct||0)}%`;$('phase3Images').textContent=Number(pm.averageImagesPerProfile||0).toFixed(1);$('phase3Duplicates').textContent=`${duplicatePct}%`;$('phase3Cost').textContent=money(pm.aiEstimatedCostGbp);$('phase3Scope').textContent=run?`Started ${new Date(run.startedAt).toLocaleString()} · ${phase3.readyForReview?'sample ready for review':phase3.targetReached?'target reached; draining':'collecting real venue candidates'}`:'Starts automatically the first time the safe Shadow campaign runs.';
   const safe=phase3.safety||{};$('phase3Safety').textContent=safe.safeToValidate?'Safety contract healthy: Shadow mode · Publishing off · Marketing off · Claim notices off · SEO indexing off.':'Phase 3 paused by safety contract — restore Shadow mode with Publishing, Marketing, Claim notices and SEO indexing all off.';
