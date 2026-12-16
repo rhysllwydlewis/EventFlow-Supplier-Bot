@@ -1028,3 +1028,22 @@ with. Other `claude/*` branches left alone.
   deploy" caveat is cleared at the deploy-status level (runtime Mongo
   connectivity logs not inspected).
 - Newly examined: deployment statuses for the mongodb 7 commit; audit drift 6 -> 5.
+
+### 2026-12-16 — prod audit: semver ReDoS (lockfile-only)
+
+Restarted branch from `origin/main` (44578a27). Open PR #164 (rebrand to
+Event-Flow.co.uk, branch `rebrand/event-flow-co-uk`, updated 2026-12-15) is live
+manual work — left untouched, no overlap (lockfile only).
+
+- `npm audit --omit=dev` had regressed from 0 to 2 moderate (semver 7.0.0-7.8.5
+  ReDoS GHSA-rfgr-cjwv-66j6, via bullmq). Fixed with
+  `npm audit fix --omit=dev --package-lock-only`: semver 7.8.6 plus transitive
+  patch bumps (cron-parser 5.10.7, msgpackr 2.1.4, msgpackr-extract 3.0.7,
+  others); no package.json change; all resolved URLs registry.npmjs.org.
+  After `npm ci`: `npm audit --omit=dev` = "found 0 vulnerabilities".
+- Full `npm audit`: 7 vulns (1 low, 3 moderate, 3 critical) — dev-only remainder
+  (vitest/tinypool), needs vitest major; not taken.
+- `npm outdated`: 17 lines (incl. header); none bumped.
+- `npm run check`: Test Files 67 passed (67), Tests 574 passed (574), tsc build clean.
+- Probe: `verify` check-run on main 44578a27 completed / success.
+- Not safety-limit code.
