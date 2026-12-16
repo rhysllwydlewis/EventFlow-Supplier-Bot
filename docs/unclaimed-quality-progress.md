@@ -877,3 +877,11 @@ queue still blocked on credentials.
 - 0 fixed / 0 written, no code changes, no crawl budget spent.
 - **Still open (owner):** same list as 12-13 (hensolcastle shadow profile; ~30 profiles with no public phone; Brave env vars; snappr.com; michellehuggleston 2 MB limit; packages-from-site; `website` correction; Cassowary bookkeeping).
 - Docs-only PR; merged only after `verify` and GitGuardian reported on its head (see PR).
+
+**2026-12-15 (scheduled, unattended)** — Pulled the audit queue live (signed read-only call, `limit: 10`); no re-crawl and nothing written.
+
+- Activity check: last commit was the 12-14 session log (#163). One open PR, #164 (owner's EventFlow → Event-Flow.co.uk rename, 30 files, updated 17:02 UTC) — mid-iteration, left alone.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored). Unchanged from 12-14: hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags` only), still blocked on no local shadow profile for its candidate. Skipped to save crawl budget.
+- 0 fixed / 0 written, no code changes, no crawl budget spent.
+- **Still open (owner):** same list as 12-14 (hensolcastle shadow profile; ~30 profiles with no public phone; Brave env vars; snappr.com; michellehuggleston 2 MB limit; packages-from-site; `website` correction; Cassowary bookkeeping).
+- Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
