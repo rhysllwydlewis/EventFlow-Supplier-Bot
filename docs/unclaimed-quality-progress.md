@@ -909,3 +909,12 @@ queue still blocked on credentials.
 - 0 fixed / 0 written, no code changes, no crawl budget spent.
 - **Still open (owner):** same list as 12-17.
 - Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
+
+**2026-12-19 (scheduled, unattended)** — Pulled the audit queue live (signed read-only call, `limit: 10`); no re-crawl and nothing written.
+
+- Activity check: last commit was the 12-19 Dev-Ops handoff (#170, 09:07 UTC); one open PR, #164 (owner's Event-Flow.co.uk rename, last updated 12-15) — left alone. Nothing mid-iteration in the quality area.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored). Unchanged from 12-18: hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags` only), still blocked on no local shadow profile for its candidate. Skipped to save crawl budget.
+- 0 fixed / 0 written, no code changes, no crawl budget spent.
+- Tip: `fetchAuditQueue` can be called from a throwaway `tsx` script; `src/config/env.ts` validation needs dummy `MONGODB_URI`, `REDIS_URL`, `CONTROL_ADMIN_KEY` (>=24 chars), `CONTROL_SESSION_SECRET` (>=32 chars) — none are used for the read-only call.
+- **Still open (owner):** same list as 12-18.
+- Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
