@@ -1047,3 +1047,19 @@ manual work — left untouched, no overlap (lockfile only).
 - `npm run check`: Test Files 67 passed (67), Tests 574 passed (574), tsc build clean.
 - Probe: `verify` check-run on main 44578a27 completed / success.
 - Not safety-limit code.
+
+### 2026-12-19 — quiet cycle
+
+No code work. Used the pre-provisioned clone; restarted branch from
+`origin/main` (2825cd6e). Only open PR is #164 (rebrand, draft, updated
+2026-12-15) — live manual work, left untouched. main's only commits since the
+last entry are the other routine's docs-only unclaimed-quality logs (#167-#169).
+
+- `npm audit`: 5 vulns (1 low, 1 moderate, 3 critical), down from 7 on
+  2026-12-16; `npm audit --omit=dev`: found 0 vulnerabilities. Remainder is
+  dev-only (vitest), needs the major bump; not taken.
+- `npm outdated`: 17 packages behind (header excluded); none bumped.
+- `npm run check` (after `npm ci`): Test Files 67 passed (67), Tests 574 passed
+  (574), tsc build clean.
+- Probe: `verify` check-run on main 2825cd6e: completed / success.
+- Newly examined: PR #164 head/draft state; dev-audit drift 7 -> 5.
