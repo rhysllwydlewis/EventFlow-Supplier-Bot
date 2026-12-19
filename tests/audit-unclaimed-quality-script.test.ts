@@ -532,7 +532,7 @@ describe('auditOneSupplier', () => {
     expect(sentProfile.services).toEqual(['Wedding venue', 'Corporate events']);
   });
 
-  it('fixes a real cover-image gap from the recrawl and refreshes EventFlow with a full, merged payload', async () => {
+  it('fixes a real cover-image gap from the recrawl and refreshes Event-Flow.co.uk with a full, merged payload', async () => {
     const profile = shadowProfileFixture({ description: 'A'.repeat(200) });
     getShadowProfile.mockResolvedValue(profile);
     tryClaimDailyCrawlSlot.mockResolvedValue(true);
@@ -571,7 +571,7 @@ describe('auditOneSupplier', () => {
     expect(sentProfile.publicPhone).toBe('02920000000');
   });
 
-  it('does not claim a phone fix when the cleaned number is too long for the EventFlow field', async () => {
+  it('does not claim a phone fix when the cleaned number is too long for the Event-Flow.co.uk field', async () => {
     getShadowProfile.mockResolvedValue(shadowProfileFixture());
     tryClaimDailyCrawlSlot.mockResolvedValue(true);
     crawlSupplierSite.mockResolvedValue({
@@ -596,7 +596,7 @@ describe('auditOneSupplier', () => {
     expect(refreshEventFlowSupplierData).not.toHaveBeenCalled();
   });
 
-  it('skips a phone EventFlow would not accept as a public phone', async () => {
+  it('skips a phone Event-Flow.co.uk would not accept as a public phone', async () => {
     getShadowProfile.mockResolvedValue(shadowProfileFixture());
     tryClaimDailyCrawlSlot.mockResolvedValue(true);
     crawlSupplierSite.mockResolvedValue({
@@ -671,7 +671,7 @@ describe('auditOneSupplier', () => {
     expect(sentProfile.images).toEqual(['https://example-venue.test/old-gallery-photo.jpg']);
   });
 
-  it('reports the refresh failure and does not persist the local profile when EventFlow rejects the write', async () => {
+  it('reports the refresh failure and does not persist the local profile when Event-Flow.co.uk rejects the write', async () => {
     getShadowProfile.mockResolvedValue(shadowProfileFixture());
     tryClaimDailyCrawlSlot.mockResolvedValue(true);
     crawlSupplierSite.mockResolvedValue(crawlResultWithMedia());
@@ -687,7 +687,7 @@ describe('auditOneSupplier', () => {
 });
 
 describe('reportedTotals', () => {
-  it('reports only the headline totals when EventFlow does not say what it left out', () => {
+  it('reports only the headline totals when Event-Flow.co.uk does not say what it left out', () => {
     expect(reportedTotals({ totalPublished: 12, totalNeedingWork: 3 })).toEqual({
       totalPublished: 12,
       totalNeedingWork: 3,

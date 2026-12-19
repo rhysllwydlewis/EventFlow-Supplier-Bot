@@ -24,7 +24,7 @@ export async function applyAgentAction(action: AgentAction): Promise<string> {
       const cleared = await clearEventFlowRetryBackoff(action.candidateId);
       return cleared
         ? `Retry backoff cleared for ${action.candidateId}; will retry on the next reconcile.`
-        : `No failed/ineligible EventFlow ingestion found for ${action.candidateId}; nothing to retry.`;
+        : `No failed/ineligible Event-Flow.co.uk ingestion found for ${action.candidateId}; nothing to retry.`;
     }
     case 'set_mode':
       await updateRuntimeSettings({ mode: action.value }, AGENT_ACTOR);

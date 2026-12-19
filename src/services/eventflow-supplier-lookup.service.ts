@@ -60,14 +60,14 @@ export async function eventFlowAlreadyHasSupplierForDomain(domain: string): Prom
     if (!response.ok) {
       logger.warn(
         { status: response.status, domain },
-        'EventFlow supplier lookup returned a non-OK status; proceeding as if not found',
+        'Event-Flow.co.uk supplier lookup returned a non-OK status; proceeding as if not found',
       );
       return false;
     }
     const parsed = responseSchema.parse(await response.json());
     return parsed.exists;
   } catch (error) {
-    logger.warn({ err: error, domain }, 'EventFlow supplier lookup failed; proceeding as if not found');
+    logger.warn({ err: error, domain }, 'Event-Flow.co.uk supplier lookup failed; proceeding as if not found');
     return false;
   } finally {
     clearTimeout(timeout);

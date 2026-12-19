@@ -76,7 +76,7 @@ export async function unpublishFromEventFlow(input: {
     return { status: 'unpublished' };
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'eventflow_unpublish_failed';
-    logger.error({ err: error, candidateId: input.candidateId, supplierId: input.supplierId }, 'EventFlow unpublish failed');
+    logger.error({ err: error, candidateId: input.candidateId, supplierId: input.supplierId }, 'Event-Flow.co.uk unpublish failed');
     await recordAuditEvent('eventflow-unpublish', 'eventflow.unpublish_failed', {
       candidateId: input.candidateId,
       supplierId: input.supplierId,

@@ -5,8 +5,8 @@ const server = readFileSync('src/control/server.ts', 'utf8');
 const html = readFileSync('public/control.html', 'utf8');
 const ingestionRepo = readFileSync('src/repositories/eventflow-ingestion.repository.ts', 'utf8');
 
-describe('Surfacing publish attempts EventFlow rejected as duplicates', () => {
-  it('exposes candidates EventFlow refused because a supplier with that website already exists', () => {
+describe('Surfacing publish attempts Event-Flow.co.uk rejected as duplicates', () => {
+  it('exposes candidates Event-Flow.co.uk refused because a supplier with that website already exists', () => {
     // ingestShadowProfileToEventFlow records status 'conflict' when EventFlow's
     // own website-uniqueness check (services/supplierBotIngestion.service.js,
     // EventFlow repo) rejects a publish attempt -- this is resolved, not

@@ -1,6 +1,6 @@
 # Railway Setup
 
-Use the same Railway project/environment as EventFlow, but keep Supplier Bot data services isolated from EventFlow's application stores.
+Use the same Railway project/environment as Event-Flow.co.uk, but keep Supplier Bot data services isolated from Event-Flow.co.uk's application stores.
 
 ## Services
 
@@ -17,14 +17,14 @@ The Control Centre needs `CONTROL_ADMIN_KEY` and a different `CONTROL_SESSION_SE
 
 Browser fallback uses Chromium only for JS-heavy sites. Keep `BROWSER_ALLOW_NO_SANDBOX=false` initially. If Railway's worker runtime specifically rejects Chromium sandbox startup, change only that worker variable to `true` after checking the worker logs; the browser still runs inside the isolated worker service with public-network request guards and concurrency 1.
 
-## Phase 2 EventFlow integration variables
+## Phase 2 Event-Flow.co.uk integration variables
 
 Supplier Bot services require:
 
 - `EVENTFLOW_INTERNAL_BASE_URL=https://event-flow.co.uk`
-- `EVENTFLOW_BOT_HMAC_SECRET=<the same strong random secret configured on EventFlow>`
+- `EVENTFLOW_BOT_HMAC_SECRET=<the same strong random secret configured on Event-Flow.co.uk>`
 
-EventFlow itself requires:
+Event-Flow.co.uk itself requires:
 
 - `EVENTFLOW_BOT_HMAC_SECRET=<the same shared secret>`
 - `SUPPLIER_BOT_INGESTION_ENABLED=true`
@@ -56,8 +56,8 @@ After build/deploy, `npm run phase3:report` prints the current validation report
 
 1. `supplier-bot-control` is Active, has a public domain, and `/health` plus `/ready` succeed.
 2. `supplier-bot-worker` is Active with no public domain and appears as a fresh healthy worker in the Control Centre.
-3. dedicated bot MongoDB and Redis remain separate from EventFlow's existing stores.
-4. EventFlow integration reports **configured** in the Control Centre once the base URL and HMAC secret are present.
+3. dedicated bot MongoDB and Redis remain separate from Event-Flow.co.uk's existing stores.
+4. Event-Flow.co.uk integration reports **configured** in the Control Centre once the base URL and HMAC secret are present.
 5. the bot remains in Shadow mode with Publishing, claim notices, Marketing and SEO indexing off throughout Phase 3.
 6. provider secrets required for autonomous discovery/enrichment are present in Railway.
 7. the Phase 3 panel shows the safety contract as healthy before pressing **Run**.
