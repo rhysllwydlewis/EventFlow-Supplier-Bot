@@ -934,3 +934,12 @@ queue still blocked on credentials.
 - 0 fixed / 0 written, no code changes, no crawl budget spent.
 - **Still open (owner):** same list as 12-20.
 - Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
+
+**2026-12-22 (scheduled, unattended)** — Pulled the audit queue live (signed read-only call, `limit: 10`), then read the public supplier list for the defence-line job. No re-crawl and nothing written.
+
+- Activity check: today's commits are the Dev-Ops advisory patch and handoffs (#175, #176); one open PR, #164 (owner's rename, last updated 12-15) — left alone.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored). Unchanged: hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags` only), blocked on no local shadow profile. Skipped.
+- Public list (`GET /api/v1/suppliers`, 208 `sup_bot_` profiles): 15 are named after a directory, media or ticketing site or listing page rather than a business: DesignMyNight, Big Venue Book, South Wales Guardian, Ticketmaster, Day Out With The Kids, Happywed.co.uk, Venues4Hire.org, Hire Space, Find Wedding Photographers in North Wales, Wedissimo, ewegottalove wales, Wedding Catering in Cardiff, Wedding Caterers, Event Caterers, Event Catering. Judged from name and URL only (no page fetched). **Not unpublished**: the 10-10 owner note says not to unpublish directory-sourced profiles, and whether a profile *of the directory itself* counts is the owner's call. Asked by notification; recommendation is to unpublish. Verify each on its own page before any unpublish.
+- Also worth a look, not verified: wed2b (dress retailer filed under Venues), Celtica Education, Dragon Water Services, Catering Maintenance Services Highland Ltd.
+- 0 fixed / 0 written / 0 unpublished, no code changes, no crawl budget spent.
+- **Still open (owner):** the 15 above; Brave Search HTTP 402 (see the Dev-Ops handoff); same list as 12-21.
