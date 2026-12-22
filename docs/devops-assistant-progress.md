@@ -107,6 +107,11 @@ whole point of Shadow-first design is caution before real supplier contact.
   package photo would be silently blocked by this guard too. Not urgent —
   `packagesMissingPhotos` today only ever means "no photo at all".
 
+- `discovery-campaign` jobs that hit HTTP 402 are retried 3 times and only show
+  as job failures in worker logs (seen 2026-12-22). A clear operator-facing
+  "search quota exhausted" signal would have surfaced this sooner; check what
+  the Control Centre already shows before building anything.
+
 ## Session log
 
 ### 2026-12-10 — quiet cycle
@@ -1087,8 +1092,16 @@ unclaimed-quality routine.
   (574), exit 0.
 - Probes: `verify` check-run on main 0168e439 success. Quality-audit cron ran
   2026-12-21 14:00Z (207 published, 0 needing work, 1 parked, 30 missing
-  phone). No warn/error log lines from worker or control in the 24h to
-  2026-12-22 09:05Z; worker was completing jobs.
+  phone).
+- **Discovery is failing: `Brave Search failed with HTTP 402`.** Worker logs for
+  2026-11-23 to 2026-12-22 show 12 such errors a day (4 runs x 3 attempts) on
+  23-30 November and again from 8 December to today. Completed discovery jobs
+  (4 a day) appear only on 1-7 December. That pattern suggests a monthly Brave
+  credit running out (inference, account not checked). Needs the owner: top up
+  or raise the Brave plan. No code change. Other worker jobs still complete.
+- Correction: an earlier draft of this entry (merged in #175) said there were no
+  warn/error log lines. The query filtered on Railway's `level`, which does not
+  reflect pino's numeric level. Filter on `@level>=40` / `@level>=50` instead.
 - Newly examined: Railway deployment list, cron and worker logs.
 - Independent review: Codex code review completed on 9f3bf929 (PR #175) with no
   findings, plus a cold self-review of the lockfile diff and a registry
