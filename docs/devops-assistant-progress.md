@@ -1063,3 +1063,33 @@ last entry are the other routine's docs-only unclaimed-quality logs (#167-#169).
   (574), tsc build clean.
 - Probe: `verify` check-run on main 2825cd6e: completed / success.
 - Newly examined: PR #164 head/draft state; dev-audit drift 7 -> 5.
+
+### 2026-12-22 — dev-only audit patches; production deploys stalled
+
+Restarted branch from `origin/main` (0168e439). Only open PR is #164 (rebrand,
+draft, updated 2026-12-15) — manual work, left untouched; no overlap. main's
+only commits since the last entry are docs-only logs from this and the
+unclaimed-quality routine.
+
+- **Production is behind main (issue #174, confirmed still true).** Newest
+  Railway and GitHub deployment is 44578a27 (#165, 2026-12-15 18:03Z), so the
+  2026-12-16 `semver` fix (#166) is not live. Cause not established; needs the
+  owner in the Railway dashboard. Nothing on Railway was changed.
+- Lockfile-only: `minimatch` 11.0.9 -> 11.0.11 and `cross-spawn` 7.0.6 -> 7.1.2
+  (both dev-only), via `npm audit fix --package-lock-only --before=2026-12-08`.
+  `--before` avoids a minimatch release published the previous day. Integrity
+  hashes match the registry.
+- `npm audit`: 5 (1 low, 1 moderate, 3 critical) before, 3 (1 moderate,
+  2 critical) after — the rest is vitest/tinypool and needs the vitest major;
+  not taken. `npm audit --omit=dev`: found 0 vulnerabilities.
+- `npm outdated`: 17 packages behind; none bumped.
+- `npm run check` (after `npm ci`): Test Files 67 passed (67), Tests 574 passed
+  (574), exit 0.
+- Probes: `verify` check-run on main 0168e439 success. Quality-audit cron ran
+  2026-12-21 14:00Z (207 published, 0 needing work, 1 parked, 30 missing
+  phone). No warn/error log lines from worker or control in the 24h to
+  2026-12-22 09:05Z; worker was completing jobs.
+- Newly examined: Railway deployment list, cron and worker logs.
+- Independent review: Codex code review completed on 9f3bf929 (PR #175) with no
+  findings, plus a cold self-review of the lockfile diff and a registry
+  integrity/dependency comparison.
