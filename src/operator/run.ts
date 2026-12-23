@@ -52,6 +52,8 @@ export interface RunLog {
   ownerQueue: OwnerQueueItem[];
   notifyOwner: { needed: boolean; reasons: string[] };
   lastOwnerNotifiedAt: string | null;
+  // When the owner was last told the supervisor is failing; null once it recovers.
+  supervisorFailureNotifiedAt?: string | null;
   railway: RailwayObservation | null;
 }
 
@@ -117,10 +119,9 @@ function decideNotify(
   const lastNotified = previous?.lastOwnerNotifiedAt ? Date.parse(previous.lastOwnerNotifiedAt) : 0;
   const reminderDue = nowMs - lastNotified > OWNER_REMINDER_DAYS * 86_400_000;
   for (const finding of findings) {
-    if (finding.severity !== 'alert') continue;
-    // A standing fault only the owner can fix: say it once, then as a reminder.
-    const alreadyTold = finding.code === SUPERVISOR_FAILING_CODE && previous?.findings.some(item => item.code === finding.code);
-    if (!alreadyTold || reminderDue) reasons.push(`ALERT ${finding.code}: ${finding.message}`);
+    if (finding.severity === 'alert' && finding.code !== SUPERVISOR_FAILING_CODE) {
+      reasons.push(`ALERT ${finding.code}: ${finding.message}`);
+    }
   }
   const previouslyQueued = new Set(previous?.ownerQueue.map(item => item.topic) ?? []);
   for (const item of ownerQueue) {
@@ -129,7 +130,21 @@ function decideNotify(
   if (ownerQueue.length > 0 && reminderDue && reasons.length === 0) {
     reasons.push(`REMINDER: ${ownerQueue.length} decision(s) still waiting on you`);
   }
+  // A standing fault only the owner can fix: said when first seen, then weekly,
+  // and included in any other notification. It has its own clock so that it and
+  // the reminders above cannot silence each other.
+  const failing = findings.find(finding => finding.code === SUPERVISOR_FAILING_CODE);
+  if (failing) {
+    const told = previous?.supervisorFailureNotifiedAt;
+    const due = !told || nowMs - Date.parse(told) > OWNER_REMINDER_DAYS * 86_400_000;
+    if (due || reasons.length > 0) reasons.push(`ALERT ${failing.code}: ${failing.message}`);
+  }
   return { needed: reasons.length > 0, reasons };
+}
+
+function supervisorNotifiedAt(findings: Finding[], notify: { needed: boolean }, previous: RunLog | null, nowIso: string): string | null {
+  if (!findings.some(finding => finding.code === SUPERVISOR_FAILING_CODE)) return null;
+  return notify.needed ? nowIso : (previous?.supervisorFailureNotifiedAt ?? null);
 }
 
 function controlHost(baseUrl: string): string {
@@ -141,7 +156,7 @@ function controlHost(baseUrl: string): string {
 }
 
 function failureLog(
-  base: Omit<RunLog, 'finishedAt' | 'botVersion' | 'settings' | 'supervisor' | 'queues' | 'metrics' | 'compliance' | 'findings' | 'recommendations' | 'counts' | 'ownerQueue' | 'notifyOwner' | 'lastOwnerNotifiedAt'>,
+  base: Omit<RunLog, 'finishedAt' | 'botVersion' | 'settings' | 'supervisor' | 'queues' | 'metrics' | 'compliance' | 'findings' | 'recommendations' | 'counts' | 'ownerQueue' | 'notifyOwner' | 'lastOwnerNotifiedAt' | 'supervisorFailureNotifiedAt'>,
   findings: Finding[],
   previous: RunLog | null,
   nowMs: number,
@@ -167,6 +182,7 @@ function failureLog(
     ownerQueue,
     notifyOwner,
     lastOwnerNotifiedAt: notifyOwner.needed ? startedAt : (previous?.lastOwnerNotifiedAt ?? null),
+    supervisorFailureNotifiedAt: previous?.supervisorFailureNotifiedAt ?? null,
   };
 }
 
@@ -298,6 +314,7 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
       ownerQueue,
       notifyOwner,
       lastOwnerNotifiedAt: notifyOwner.needed ? startedAt : (previous?.lastOwnerNotifiedAt ?? null),
+      supervisorFailureNotifiedAt: supervisorNotifiedAt(findings, notifyOwner, previous, startedAt),
     };
   } finally {
     await client.logout();

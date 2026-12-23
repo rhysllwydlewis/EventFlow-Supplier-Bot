@@ -113,14 +113,16 @@ export function settingsChanges(previous: BotSettings, current: BotSettings): st
   );
 }
 
-// Newest-first run of AI cycles that failed. `circuit_open` only follows failed
-// calls, so it extends the streak; self-heal-only entries say nothing either way.
+// Skips meaning the AI could not be used. `circuit_open` only follows failed calls.
+const SUPERVISOR_FAILURE_REASONS = new Set(['call_failed', 'circuit_open', 'openai_not_configured']);
+
+// Newest-first run of failed AI cycles. Self-heal-only and budget-exhausted
+// entries never reach the provider, so they neither extend nor end the streak.
 function supervisorFailureStreak(agentLog: AgentLogEntry[]): number {
   let streak = 0;
   for (const entry of agentLog) {
-    if (entry.kind === 'self_heal_only') continue;
-    const failed = entry.kind === 'ai_skipped' && (entry.skippedReason === 'call_failed' || entry.skippedReason === 'circuit_open');
-    if (!failed) break;
+    if (entry.kind === 'self_heal_only' || entry.skippedReason === 'budget_exhausted') continue;
+    if (entry.kind !== 'ai_skipped' || !SUPERVISOR_FAILURE_REASONS.has(entry.skippedReason ?? '')) break;
     streak += 1;
   }
   return streak;

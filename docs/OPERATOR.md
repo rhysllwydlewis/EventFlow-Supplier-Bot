@@ -47,7 +47,7 @@ status of the control and worker services and a count of recent error lines.
 | Finding | Severity |
 | --- | --- |
 | control `/health` or `/ready` failing, no fresh worker, idle alert, emergency stop, bad Railway deployment (FAILED/CRASHED), operator cannot log in, control API erroring after login | **alert** (notifies the owner) |
-| the AI supervisor's last 4 or more AI cycles all failed (`call_failed` / `circuit_open`) | **alert**, notified when first seen and then as a 7-day reminder |
+| the AI supervisor's last 4 or more AI cycles all failed (`call_failed` / `circuit_open` / `openai_not_configured`) | **alert**, notified when first seen, then every 7 days and alongside any other notification |
 | bot paused/stopped, queue backlog > 100, supervisor silent > 13h or skipping cycles, AI spend ≥ 80% of the soft cap, compliance backlog or unreadable, Railway error lines, Railway report missing the control or worker service | warn (logged) |
 | any watched setting changed since the previous run (and by whom) | info (logged) |
 
@@ -132,8 +132,9 @@ steps:
 3. Railway pass using read-only tools only (deployment status and recent error
    lines for `supplier-bot-control` and `supplier-bot-worker` in production);
    write the observation JSON. The bot logs with pino, whose numeric level is
-   not Railway's `level`: filter on `@level>=50` (errors). `level=error` returns
-   nothing even while jobs are failing.
+   not Railway's `level`: filter on `@level>=40` (warnings, including supervisor
+   failures) or `@level>=50` (errors only). `level=error` returns nothing even
+   while jobs are failing.
 4. `npm run operator -- --url <control url> --apply --railway-json <file>`.
 5. Commit the new files under `docs/operator-runs/` and push the log branch.
 6. Final message: `NEEDS YOU: ...` with the script's notify reasons, or a
