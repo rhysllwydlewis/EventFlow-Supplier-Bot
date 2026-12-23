@@ -222,6 +222,25 @@ describe('runOperator: notification state', () => {
   });
 });
 
+describe('runOperator: standing supervisor failure', () => {
+  it('tells the owner when first seen, then only as a weekly reminder', async () => {
+    const failing = Array.from({ length: 4 }, (): AgentLogEntry => ({ ...goodLog, kind: 'ai_skipped', skippedReason: 'call_failed' }));
+    const run = async (day: number, previous: Awaited<ReturnType<typeof runOperator>> | null) => {
+      const fake = new FakeClient();
+      fake.agentLog.mockResolvedValue(failing);
+      const log = await runOperator(asClient(fake), 'https://bot.example', opts(true, { now: () => NOW + day * 86_400_000 }));
+      await writeRunLog(log, previous, dir);
+      return log;
+    };
+    const first = await run(0, null);
+    expect(first.notifyOwner.reasons).toEqual([expect.stringMatching(/^ALERT supervisor_failing/)]);
+    const next = await run(1, first);
+    expect(next.notifyOwner.needed).toBe(false);
+    const later = await run(8, next);
+    expect(later.notifyOwner.reasons).toEqual([expect.stringMatching(/^ALERT supervisor_failing/)]);
+  });
+});
+
 describe('runOperator: failures', () => {
   it('an API error after login produces an alert log and still logs out', async () => {
     const fake = new FakeClient();
@@ -334,6 +353,25 @@ describe('assess', () => {
     input.status = status({}, { metrics: { aiEstimatedCostGbpToday: 4.5 }, queues: { crawl: { waiting: 500, active: 0, delayed: 0, completed: 0, failed: 0 } } });
     const codes = assess(input).map(item => item.code);
     expect(codes).toEqual(expect.arrayContaining(['supervisor_silent', 'supervisor_skipped', 'ai_spend_high', 'queue_backlog']));
+  });
+
+  const skipped = (skippedReason: string): AgentLogEntry => ({ ...goodLog, kind: 'ai_skipped', skippedReason });
+
+  it('raises an alert once four AI cycles in a row have failed, ignoring self-heal entries', () => {
+    const input = base();
+    const selfHeal: AgentLogEntry = { ...goodLog, kind: 'self_heal_only' };
+    input.agentLog = [skipped('call_failed'), selfHeal, skipped('circuit_open'), skipped('call_failed'), skipped('call_failed')];
+    expect(assess(input)).toContainEqual(expect.objectContaining({ code: 'supervisor_failing', severity: 'alert' }));
+  });
+
+  it.each([
+    ['only three failures', [skipped('call_failed'), skipped('call_failed'), skipped('call_failed'), goodLog, skipped('call_failed')]],
+    ['a success is newest', [goodLog, ...Array.from({ length: 4 }, () => skipped('call_failed'))]],
+    ['skips that are not failures', Array.from({ length: 4 }, () => skipped('budget_exhausted'))],
+  ])('does not call the supervisor failing when %s', (_name, agentLog) => {
+    const input = base();
+    input.agentLog = agentLog;
+    expect(assess(input).map(item => item.code)).not.toContain('supervisor_failing');
   });
 
   it('flags control being down and emergency stop as alerts', () => {

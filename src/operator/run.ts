@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BotSettings } from '../domain/settings.js';
-import { assess, sanitiseRailway, settingsChanges, type Finding, type RailwayObservation } from './assess.js';
+import { assess, sanitiseRailway, settingsChanges, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
 import { ControlApiError, type ControlClient, type ComplianceOverview } from './client.js';
 import { decideRecommendations, DEFAULT_STALE_AFTER_HOURS, type PolicyVerdict } from './policy.js';
 
@@ -114,15 +114,18 @@ function decideNotify(
   nowMs: number,
 ): { needed: boolean; reasons: string[] } {
   const reasons: string[] = [];
+  const lastNotified = previous?.lastOwnerNotifiedAt ? Date.parse(previous.lastOwnerNotifiedAt) : 0;
+  const reminderDue = nowMs - lastNotified > OWNER_REMINDER_DAYS * 86_400_000;
   for (const finding of findings) {
-    if (finding.severity === 'alert') reasons.push(`ALERT ${finding.code}: ${finding.message}`);
+    if (finding.severity !== 'alert') continue;
+    // A standing fault only the owner can fix: say it once, then as a reminder.
+    const alreadyTold = finding.code === SUPERVISOR_FAILING_CODE && previous?.findings.some(item => item.code === finding.code);
+    if (!alreadyTold || reminderDue) reasons.push(`ALERT ${finding.code}: ${finding.message}`);
   }
   const previouslyQueued = new Set(previous?.ownerQueue.map(item => item.topic) ?? []);
   for (const item of ownerQueue) {
     if (!previouslyQueued.has(item.topic)) reasons.push(`NEW decision for you: ${item.summary}`);
   }
-  const lastNotified = previous?.lastOwnerNotifiedAt ? Date.parse(previous.lastOwnerNotifiedAt) : 0;
-  const reminderDue = nowMs - lastNotified > OWNER_REMINDER_DAYS * 86_400_000;
   if (ownerQueue.length > 0 && reminderDue && reasons.length === 0) {
     reasons.push(`REMINDER: ${ownerQueue.length} decision(s) still waiting on you`);
   }
