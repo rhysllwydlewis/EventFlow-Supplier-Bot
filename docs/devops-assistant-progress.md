@@ -1106,3 +1106,30 @@ unclaimed-quality routine.
 - Independent review: Codex code review completed on 9f3bf929 (PR #175) with no
   findings, plus a cold self-review of the lockfile diff and a registry
   integrity/dependency comparison.
+
+### 2026-12-23 — operator now reports a failing AI supervisor (PR #180)
+
+Restarted the branch from `origin/main` (75dab2b8). Only other open PR is #164
+(rebrand, draft, head 39bc0f47, unchanged since 2026-12-15) — manual work, left
+untouched. The other routines' docs and `claude/supplier-bot-operator` were read
+only.
+
+- **PR #180** (second half of #179): four failed AI cycles in a row are now an
+  alert in the daily operator run, sent when first seen, then weekly and
+  alongside other notifications. `docs/OPERATOR.md` now says to filter Railway
+  logs on `@level>=40` / `>=50`: `level=error` returned 0 for 2026-12-22 09:00
+  to 2026-12-23 09:06 UTC although jobs were failing, and today's operator run
+  reported 0 errors. The fix takes effect from `main`; no Railway deploy needed.
+- **Still broken, owner only** (read-only check this run): deploys stalled, all
+  three bot services last deployed 44578a27 on 2026-12-15 (#174); Brave Search
+  HTTP 402 on the latest run, 2026-12-23 08:43 UTC (#177); OpenAI HTTP 401 at
+  2026-12-23 05:23 UTC (#179).
+- `npm audit`: 3 (1 moderate, 2 critical), vitest/tinypool only, needs the major
+  bump; `npm audit --omit=dev`: found 0 vulnerabilities. `npm outdated`: 17
+  packages behind; none bumped.
+- `npm run check`: Test Files 67 passed (67), Tests 584 passed (584), build ok.
+- Review: two independent subagent reviews plus Codex on the first commit; their
+  findings on reminder timing and budget skips are fixed. The last small fix
+  (reminder clock, fetch depth 40) had a self-review only.
+- Newly examined: operator code and run report, Railway error logs.
+
