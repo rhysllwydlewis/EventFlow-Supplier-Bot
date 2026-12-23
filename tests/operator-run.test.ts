@@ -255,6 +255,13 @@ describe('runOperator: standing supervisor failure', () => {
     expect(reasons[8]).toEqual(['REMINDER', 'ALERT supervisor_failing']);
   });
 
+  it('does not push back a decision reminder when it starts part-way through the week', async () => {
+    const items = [scope('b', ['Venues', 'Catering'], 2)];
+    const reasons = await days(9, day => client({ items }, day >= 6 ? failing : [goodLog]));
+    expect(reasons[6]).toEqual(['ALERT supervisor_failing']);
+    expect(reasons[8]).toEqual(['REMINDER']);
+  });
+
   it('is included alongside another alert', async () => {
     const reasons = await days(2, () => client({ status: status({}, { workerHealthy: false }) }));
     expect(reasons[1]).toEqual(['ALERT worker_unhealthy', 'ALERT supervisor_failing']);

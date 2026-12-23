@@ -71,7 +71,7 @@ const EXPECTED_RAILWAY_SERVICES = ['supplier-bot-control', 'supplier-bot-worker'
 const SUPERVISOR_EXPECTED_EVERY_HOURS = 6;
 const SUPERVISOR_MAX_SILENCE_HOURS = SUPERVISOR_EXPECTED_EVERY_HOURS * 2 + 1;
 // Four 6-hourly cycles is about a day, long enough to ride out a provider blip.
-// Must stay within the number of log entries run.ts fetches.
+// Must stay well within the number of log entries run.ts fetches.
 const SUPERVISOR_FAILING_STREAK = 4;
 export const SUPERVISOR_FAILING_CODE = 'supervisor_failing';
 const QUEUE_BACKLOG_WARN = 100;

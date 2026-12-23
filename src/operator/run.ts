@@ -147,6 +147,13 @@ function supervisorNotifiedAt(findings: Finding[], notify: { needed: boolean }, 
   return notify.needed ? nowIso : (previous?.supervisorFailureNotifiedAt ?? null);
 }
 
+// The reminder clock for decisions and other alerts. A message carrying only the
+// standing supervisor alert leaves it alone, or it would push those back.
+function ownerNotifiedAt(notify: { reasons: string[] }, previous: RunLog | null, nowIso: string): string | null {
+  const other = notify.reasons.some(reason => !reason.startsWith(`ALERT ${SUPERVISOR_FAILING_CODE}:`));
+  return other ? nowIso : (previous?.lastOwnerNotifiedAt ?? null);
+}
+
 function controlHost(baseUrl: string): string {
   try {
     return new URL(baseUrl).host;
@@ -181,8 +188,7 @@ function failureLog(
     counts: { pending: 0, approved: 0, dismissed: 0, escalated: ownerQueue.length },
     ownerQueue,
     notifyOwner,
-    lastOwnerNotifiedAt: notifyOwner.needed ? startedAt : (previous?.lastOwnerNotifiedAt ?? null),
-    supervisorFailureNotifiedAt: previous?.supervisorFailureNotifiedAt ?? null,
+    lastOwnerNotifiedAt: ownerNotifiedAt(notifyOwner, previous, startedAt),
   };
 }
 
@@ -219,7 +225,8 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
         client.status(),
         client.compliance().catch(() => null),
         client.campaigns(),
-        client.agentLog(10),
+        // Deep enough that budget skips cannot crowd a failure streak out of view.
+        client.agentLog(40),
         client.pendingRecommendations(PENDING_FETCH_LIMIT),
       ]);
     } catch (error) {
@@ -313,7 +320,7 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
       },
       ownerQueue,
       notifyOwner,
-      lastOwnerNotifiedAt: notifyOwner.needed ? startedAt : (previous?.lastOwnerNotifiedAt ?? null),
+      lastOwnerNotifiedAt: ownerNotifiedAt(notifyOwner, previous, startedAt),
       supervisorFailureNotifiedAt: supervisorNotifiedAt(findings, notifyOwner, previous, startedAt),
     };
   } finally {

@@ -47,7 +47,7 @@ status of the control and worker services and a count of recent error lines.
 | Finding | Severity |
 | --- | --- |
 | control `/health` or `/ready` failing, no fresh worker, idle alert, emergency stop, bad Railway deployment (FAILED/CRASHED), operator cannot log in, control API erroring after login | **alert** (notifies the owner) |
-| the AI supervisor's last 4 or more AI cycles all failed (`call_failed` / `circuit_open` / `openai_not_configured`) | **alert**, notified when first seen, then every 7 days and alongside any other notification |
+| the AI supervisor's last 4 or more AI cycles all failed (`call_failed` / `circuit_open` / `openai_not_configured`) | **alert**, notified when first seen, then weekly and alongside any other notification |
 | bot paused/stopped, queue backlog > 100, supervisor silent > 13h or skipping cycles, AI spend ≥ 80% of the soft cap, compliance backlog or unreadable, Railway error lines, Railway report missing the control or worker service | warn (logged) |
 | any watched setting changed since the previous run (and by whom) | info (logged) |
 
@@ -105,7 +105,9 @@ integration is not built.
 
 ### Notification rules
 
-The owner is notified when a run has an **alert**, or an owner decision on a
+The owner is notified when a run has an **alert** (except that a failing
+supervisor is a standing fault, repeated only weekly or alongside another
+notification, on its own clock), or an owner decision on a
 *topic* (kind + target, e.g. "widen the scope of campaign X") that was not in
 the previous run, or the same decisions have been waiting 7 days (a reminder).
 Keying on the topic rather than the exact payload matters: once a campaign
