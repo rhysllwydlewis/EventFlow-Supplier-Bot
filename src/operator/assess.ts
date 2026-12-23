@@ -70,6 +70,10 @@ const EXPECTED_RAILWAY_SERVICES = ['supplier-bot-control', 'supplier-bot-worker'
 // The supervisor runs every 6h (src/worker/index.ts SUPERVISOR_CYCLE_INTERVAL_MS).
 const SUPERVISOR_EXPECTED_EVERY_HOURS = 6;
 const SUPERVISOR_MAX_SILENCE_HOURS = SUPERVISOR_EXPECTED_EVERY_HOURS * 2 + 1;
+// Four 6-hourly cycles is about a day, long enough to ride out a provider blip.
+// Must stay well within the number of log entries run.ts fetches.
+const SUPERVISOR_FAILING_STREAK = 4;
+export const SUPERVISOR_FAILING_CODE = 'supervisor_failing';
 const QUEUE_BACKLOG_WARN = 100;
 const SPEND_WARN_FRACTION = 0.8;
 const BAD_DEPLOY_STATES = new Set(['FAILED', 'CRASHED']);
@@ -109,6 +113,21 @@ export function settingsChanges(previous: BotSettings, current: BotSettings): st
   );
 }
 
+// Skips meaning the AI could not be used. `circuit_open` only follows failed calls.
+const SUPERVISOR_FAILURE_REASONS = new Set(['call_failed', 'circuit_open', 'openai_not_configured']);
+
+// Newest-first run of failed AI cycles. Self-heal-only and budget-exhausted
+// entries never reach the provider, so they neither extend nor end the streak.
+function supervisorFailureStreak(agentLog: AgentLogEntry[]): number {
+  let streak = 0;
+  for (const entry of agentLog) {
+    if (entry.kind === 'self_heal_only' || entry.skippedReason === 'budget_exhausted') continue;
+    if (entry.kind !== 'ai_skipped' || !SUPERVISOR_FAILURE_REASONS.has(entry.skippedReason ?? '')) break;
+    streak += 1;
+  }
+  return streak;
+}
+
 export function assess(input: AssessInput): Finding[] {
   const { status, compliance, agentLog, health, ready, railway, previousSettings, now } = input;
   const findings: Finding[] = [];
@@ -142,6 +161,11 @@ export function assess(input: AssessInput): Finding[] {
     if (latest.kind === 'ai_skipped') {
       add('warn', 'supervisor_skipped', `last supervisor cycle was skipped: ${latest.skippedReason ?? 'unknown'}`);
     }
+  }
+
+  const failures = supervisorFailureStreak(agentLog);
+  if (failures >= SUPERVISOR_FAILING_STREAK) {
+    add('alert', SUPERVISOR_FAILING_CODE, `the AI supervisor has failed its last ${failures} or more cycles; check the worker logs and OPENAI_API_KEY`);
   }
 
   const spend = status.metrics.aiEstimatedCostGbpToday ?? 0;
