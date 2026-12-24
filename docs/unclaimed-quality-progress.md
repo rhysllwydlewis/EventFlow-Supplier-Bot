@@ -956,3 +956,12 @@ queue still blocked on credentials.
   - `sup_bot_dc47f046a53fd5104e09087e` "wed2b": real UK bridal retailer filed under Venues, with a venue-roundup page as `website`. Needs a category/website correction, not removal.
 - 0 fixed / 0 written / 0 unpublished, no code changes. Fetched a handful of pages under the crawler policy (robots.txt honoured).
 - **Still open (owner):** the two unpublishes above; the 15 directory/listing-named profiles from 12-22; Brave Search HTTP 402 (#177); deploys stalled since 12-15 (#174); same list as 12-21.
+
+**2026-12-24 (scheduled, unattended)** — Pulled the audit queue live (signed read-only call, `limit: 10`), then checked whether the one queued gap could be filled at all. Nothing written or unpublished.
+
+- Activity check: last commits here are the 12-24 Dev-Ops handoff (#184) and operator reminder changes (#182); one open PR, #164 (owner's rename) — left alone.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored). Unchanged: hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags` only), blocked on no local shadow profile.
+- Re-crawl check of that one site (robots.txt fetched and allows it): `/weddings/` loaded and its JSON-LD has no `serviceType` or `makesOffer`, the only sources the audit takes tags from. The home page and `/events/` could not be read (connection reset from this sandbox; `crawlSupplierSite` also failed here, on robots.txt) and `/meetings-events/` is a 404. So it is **not established** whether a shadow profile would be enough to close this gap; check the home page's JSON-LD before spending effort on one.
+- The two recommended unpublishes (Dragon Water Services, Celtica Education) are **still listed** in the public supplier list. Issue #183 has no owner approval, so the denied call was not retried.
+- 0 fixed / 0 written / 0 unpublished, no code changes.
+- **Still open (owner):** #183 (the two unpublishes and the 15 directory/listing-named profiles); #177 (Brave Search 402); #174 (deploys stalled); same list as 12-23.
