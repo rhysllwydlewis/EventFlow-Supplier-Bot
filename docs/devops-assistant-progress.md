@@ -1136,7 +1136,7 @@ only.
 
 ### 2026-12-24 — issue #181 checked: not a bug; regression test added
 
-Branch level with `origin/main` (e65cd9c9). Only other open PR is #164 (rebrand,
+Inspected `origin/main` e65cd9c9 (merged into this branch). Only other open PR is #164 (rebrand,
 last updated 2026-12-15) — manual work, left untouched.
 `claude/supplier-bot-operator` (committed today) was read only.
 
