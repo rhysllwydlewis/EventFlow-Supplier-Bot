@@ -225,6 +225,26 @@ describe('runOperator: notification state', () => {
 describe('runOperator: standing supervisor failure', () => {
   const failing = Array.from({ length: 4 }, (): AgentLogEntry => ({ ...goodLog, kind: 'ai_skipped', skippedReason: 'call_failed' }));
 
+  it('keeps the weekly clock across a run that could not read the bot', async () => {
+    const run = async (fake: FakeClient, day: number) => {
+      const log = await runOperator(asClient(fake), 'https://bot.example', opts(true, { now: () => NOW + day * 86_400_000 }));
+      await writeRunLog(log, null, dir);
+      return log;
+    };
+    const broken = () => {
+      const fake = new FakeClient();
+      fake.agentLog.mockResolvedValue(failing);
+      return fake;
+    };
+
+    const first = await run(broken(), 0);
+    await run(new FakeClient({ loginError: new ControlApiError('login rejected', 401) }), 1);
+    const after = await run(broken(), 2);
+
+    expect(after.notifyOwner.needed).toBe(false);
+    expect(after.supervisorFailureNotifiedAt).toBe(first.startedAt);
+  });
+
   async function days(count: number, make: (day: number) => FakeClient): Promise<string[][]> {
     const reasons: string[][] = [];
     let previous: Awaited<ReturnType<typeof runOperator>> | null = null;
