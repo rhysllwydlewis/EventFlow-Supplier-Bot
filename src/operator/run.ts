@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BotSettings } from '../domain/settings.js';
-import { assess, sanitiseRailway, settingsChanges, type Finding, type RailwayObservation } from './assess.js';
+import { assess, sanitiseRailway, settingsChanges, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
 import { ControlApiError, type ControlClient, type ComplianceOverview } from './client.js';
 import { decideRecommendations, DEFAULT_STALE_AFTER_HOURS, type PolicyVerdict } from './policy.js';
 
@@ -52,6 +52,8 @@ export interface RunLog {
   ownerQueue: OwnerQueueItem[];
   notifyOwner: { needed: boolean; reasons: string[] };
   lastOwnerNotifiedAt: string | null;
+  // When the owner was last told the supervisor is failing; null once it recovers.
+  supervisorFailureNotifiedAt?: string | null;
   railway: RailwayObservation | null;
 }
 
@@ -114,19 +116,42 @@ function decideNotify(
   nowMs: number,
 ): { needed: boolean; reasons: string[] } {
   const reasons: string[] = [];
+  const lastNotified = previous?.lastOwnerNotifiedAt ? Date.parse(previous.lastOwnerNotifiedAt) : 0;
+  const reminderDue = nowMs - lastNotified > OWNER_REMINDER_DAYS * 86_400_000;
   for (const finding of findings) {
-    if (finding.severity === 'alert') reasons.push(`ALERT ${finding.code}: ${finding.message}`);
+    if (finding.severity === 'alert' && finding.code !== SUPERVISOR_FAILING_CODE) {
+      reasons.push(`ALERT ${finding.code}: ${finding.message}`);
+    }
   }
   const previouslyQueued = new Set(previous?.ownerQueue.map(item => item.topic) ?? []);
   for (const item of ownerQueue) {
     if (!previouslyQueued.has(item.topic)) reasons.push(`NEW decision for you: ${item.summary}`);
   }
-  const lastNotified = previous?.lastOwnerNotifiedAt ? Date.parse(previous.lastOwnerNotifiedAt) : 0;
-  const reminderDue = nowMs - lastNotified > OWNER_REMINDER_DAYS * 86_400_000;
   if (ownerQueue.length > 0 && reminderDue && reasons.length === 0) {
     reasons.push(`REMINDER: ${ownerQueue.length} decision(s) still waiting on you`);
   }
+  // A standing fault only the owner can fix: said when first seen, then weekly,
+  // and included in any other notification. It has its own clock so that it and
+  // the reminders above cannot silence each other.
+  const failing = findings.find(finding => finding.code === SUPERVISOR_FAILING_CODE);
+  if (failing) {
+    const told = previous?.supervisorFailureNotifiedAt;
+    const due = !told || nowMs - Date.parse(told) > OWNER_REMINDER_DAYS * 86_400_000;
+    if (due || reasons.length > 0) reasons.push(`ALERT ${failing.code}: ${failing.message}`);
+  }
   return { needed: reasons.length > 0, reasons };
+}
+
+function supervisorNotifiedAt(findings: Finding[], notify: { needed: boolean }, previous: RunLog | null, nowIso: string): string | null {
+  if (!findings.some(finding => finding.code === SUPERVISOR_FAILING_CODE)) return null;
+  return notify.needed ? nowIso : (previous?.supervisorFailureNotifiedAt ?? null);
+}
+
+// The reminder clock for decisions and other alerts. A message carrying only the
+// standing supervisor alert leaves it alone, or it would push those back.
+function ownerNotifiedAt(notify: { reasons: string[] }, previous: RunLog | null, nowIso: string): string | null {
+  const other = notify.reasons.some(reason => !reason.startsWith(`ALERT ${SUPERVISOR_FAILING_CODE}:`));
+  return other ? nowIso : (previous?.lastOwnerNotifiedAt ?? null);
 }
 
 function controlHost(baseUrl: string): string {
@@ -138,7 +163,7 @@ function controlHost(baseUrl: string): string {
 }
 
 function failureLog(
-  base: Omit<RunLog, 'finishedAt' | 'botVersion' | 'settings' | 'supervisor' | 'queues' | 'metrics' | 'compliance' | 'findings' | 'recommendations' | 'counts' | 'ownerQueue' | 'notifyOwner' | 'lastOwnerNotifiedAt'>,
+  base: Omit<RunLog, 'finishedAt' | 'botVersion' | 'settings' | 'supervisor' | 'queues' | 'metrics' | 'compliance' | 'findings' | 'recommendations' | 'counts' | 'ownerQueue' | 'notifyOwner' | 'lastOwnerNotifiedAt' | 'supervisorFailureNotifiedAt'>,
   findings: Finding[],
   previous: RunLog | null,
   nowMs: number,
@@ -163,7 +188,7 @@ function failureLog(
     counts: { pending: 0, approved: 0, dismissed: 0, escalated: ownerQueue.length },
     ownerQueue,
     notifyOwner,
-    lastOwnerNotifiedAt: notifyOwner.needed ? startedAt : (previous?.lastOwnerNotifiedAt ?? null),
+    lastOwnerNotifiedAt: ownerNotifiedAt(notifyOwner, previous, startedAt),
   };
 }
 
@@ -200,7 +225,8 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
         client.status(),
         client.compliance().catch(() => null),
         client.campaigns(),
-        client.agentLog(10),
+        // Deep enough that budget skips cannot crowd a failure streak out of view.
+        client.agentLog(40),
         client.pendingRecommendations(PENDING_FETCH_LIMIT),
       ]);
     } catch (error) {
@@ -294,7 +320,8 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
       },
       ownerQueue,
       notifyOwner,
-      lastOwnerNotifiedAt: notifyOwner.needed ? startedAt : (previous?.lastOwnerNotifiedAt ?? null),
+      lastOwnerNotifiedAt: ownerNotifiedAt(notifyOwner, previous, startedAt),
+      supervisorFailureNotifiedAt: supervisorNotifiedAt(findings, notifyOwner, previous, startedAt),
     };
   } finally {
     await client.logout();

@@ -943,3 +943,16 @@ queue still blocked on credentials.
 - Also worth a look, not verified: wed2b (dress retailer filed under Venues), Celtica Education, Dragon Water Services, Catering Maintenance Services Highland Ltd.
 - 0 fixed / 0 written / 0 unpublished, no code changes, no crawl budget spent.
 - **Still open (owner):** the 15 above; Brave Search HTTP 402 (see the Dev-Ops handoff); same list as 12-21.
+
+**2026-12-23 (scheduled, unattended)** — Pulled the audit queue live (signed read-only call, `limit: 10`), then checked the four "not verified" profiles from 12-22. Nothing written or unpublished.
+
+- Activity check: today's commits are the Dev-Ops handoff and operator change (PR #180); one open PR here, #164 (owner's rename) — left alone.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored). Unchanged: hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags` only), blocked on no local shadow profile. Skipped.
+- **Recommended unpublish, blocked this run** (the signed unpublish call was denied by the session's auto-mode permission check; not retried by another route; both still listed as far as this run knows):
+  - `sup_bot_26ccd56604ae670d96db8057` "Dragon Water Services": description, address and packages are Top Nosh/JR Catering's, from a findglocal Wrexham caterers listing page that never mentions "Dragon".
+  - `sup_bot_1d6c57c08ec312fc42afdab8` "Celtica Education": English-language school (celtica.education home, who-we-are and facilities pages show no event or venue-hire service). Its recorded `website` is a celticenglish.co.uk roundup whose robots.txt returned 503, so it was not crawled.
+- Left, unsure or not wrong enough to remove:
+  - `sup_bot_751aaf73e4e16cacc8d169c3` "Catering Maintenance Services Highland Ltd": location says Swansea, but a web search result (Endole) puts the registered office in Tain, Highland; source category page now 404. No own site found, so not verified.
+  - `sup_bot_dc47f046a53fd5104e09087e` "wed2b": real UK bridal retailer filed under Venues, with a venue-roundup page as `website`. Needs a category/website correction, not removal.
+- 0 fixed / 0 written / 0 unpublished, no code changes. Fetched a handful of pages under the crawler policy (robots.txt honoured).
+- **Still open (owner):** the two unpublishes above; the 15 directory/listing-named profiles from 12-22; Brave Search HTTP 402 (#177); deploys stalled since 12-15 (#174); same list as 12-21.

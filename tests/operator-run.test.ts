@@ -222,6 +222,57 @@ describe('runOperator: notification state', () => {
   });
 });
 
+describe('runOperator: standing supervisor failure', () => {
+  const failing = Array.from({ length: 4 }, (): AgentLogEntry => ({ ...goodLog, kind: 'ai_skipped', skippedReason: 'call_failed' }));
+
+  async function days(count: number, make: (day: number) => FakeClient): Promise<string[][]> {
+    const reasons: string[][] = [];
+    let previous: Awaited<ReturnType<typeof runOperator>> | null = null;
+    for (let day = 0; day < count; day += 1) {
+      const options = opts(true, { now: () => NOW + day * 86_400_000, staleAfterHours: 24 * 60 });
+      const log = await runOperator(asClient(make(day)), 'https://bot.example', options);
+      await writeRunLog(log, previous, dir);
+      previous = log;
+      reasons.push(log.notifyOwner.reasons.map(reason => reason.split(':')[0] ?? ''));
+    }
+    return reasons;
+  }
+
+  const client = (config: ConstructorParameters<typeof FakeClient>[0] = {}, agentLog = failing): FakeClient => {
+    const fake = new FakeClient(config);
+    fake.agentLog.mockResolvedValue(agentLog);
+    return fake;
+  };
+
+  it('tells the owner when first seen, then only weekly', async () => {
+    const reasons = await days(9, () => client());
+    expect(reasons.map(item => item.length)).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 1]);
+  });
+
+  it('does not silence the reminder for waiting decisions', async () => {
+    const items = [scope('b', ['Venues', 'Catering'], 2)];
+    const reasons = await days(9, () => client({ items }));
+    expect(reasons[8]).toEqual(['REMINDER', 'ALERT supervisor_failing']);
+  });
+
+  it('does not push back a decision reminder when it starts part-way through the week', async () => {
+    const items = [scope('b', ['Venues', 'Catering'], 2)];
+    const reasons = await days(9, day => client({ items }, day >= 6 ? failing : [goodLog]));
+    expect(reasons[6]).toEqual(['ALERT supervisor_failing']);
+    expect(reasons[8]).toEqual(['REMINDER', 'ALERT supervisor_failing']);
+  });
+
+  it('is included alongside another alert', async () => {
+    const reasons = await days(2, () => client({ status: status({}, { workerHealthy: false }) }));
+    expect(reasons[1]).toEqual(['ALERT worker_unhealthy', 'ALERT supervisor_failing']);
+  });
+
+  it('tells the owner again at once if it recovers and then fails again', async () => {
+    const reasons = await days(3, day => client({}, day === 1 ? [goodLog] : failing));
+    expect(reasons.map(item => item.length)).toEqual([1, 0, 1]);
+  });
+});
+
 describe('runOperator: failures', () => {
   it('an API error after login produces an alert log and still logs out', async () => {
     const fake = new FakeClient();
@@ -334,6 +385,31 @@ describe('assess', () => {
     input.status = status({}, { metrics: { aiEstimatedCostGbpToday: 4.5 }, queues: { crawl: { waiting: 500, active: 0, delayed: 0, completed: 0, failed: 0 } } });
     const codes = assess(input).map(item => item.code);
     expect(codes).toEqual(expect.arrayContaining(['supervisor_silent', 'supervisor_skipped', 'ai_spend_high', 'queue_backlog']));
+  });
+
+  const skipped = (skippedReason: string): AgentLogEntry => ({ ...goodLog, kind: 'ai_skipped', skippedReason });
+
+  it('raises an alert once four AI cycles in a row have failed, ignoring self-heal entries', () => {
+    const input = base();
+    const selfHeal: AgentLogEntry = { ...goodLog, kind: 'self_heal_only' };
+    input.agentLog = [skipped('call_failed'), selfHeal, skipped('circuit_open'), skipped('call_failed'), skipped('call_failed')];
+    expect(assess(input)).toContainEqual(expect.objectContaining({ code: 'supervisor_failing', severity: 'alert' }));
+  });
+
+  it.each([
+    ['only three failures', [skipped('call_failed'), skipped('call_failed'), skipped('call_failed'), goodLog, skipped('call_failed')]],
+    ['a success is newest', [goodLog, ...Array.from({ length: 4 }, () => skipped('call_failed'))]],
+    ['the budget is merely used up', Array.from({ length: 6 }, () => skipped('budget_exhausted'))],
+  ])('does not call the supervisor failing when %s', (_name, agentLog) => {
+    const input = base();
+    input.agentLog = agentLog;
+    expect(assess(input).map(item => item.code)).not.toContain('supervisor_failing');
+  });
+
+  it('keeps counting failures across a budget skip, and counts a missing key', () => {
+    const input = base();
+    input.agentLog = [skipped('call_failed'), skipped('budget_exhausted'), ...Array.from({ length: 3 }, () => skipped('openai_not_configured'))];
+    expect(assess(input).map(item => item.code)).toContain('supervisor_failing');
   });
 
   it('flags control being down and emergency stop as alerts', () => {
