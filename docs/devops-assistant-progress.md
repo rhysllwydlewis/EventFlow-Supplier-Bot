@@ -111,6 +111,9 @@ whole point of Shadow-first design is caution before real supplier contact.
   as job failures in worker logs (seen 2026-12-22). A clear operator-facing
   "search quota exhausted" signal would have surfaced this sooner; check what
   the Control Centre already shows before building anything.
+  **Operator alert added 2026-12-25 (PR #186).** The Control Centre classifies
+  `brave_http_402`, but its public progress file hides it while Phase 3 is
+  `not_started`, so the operator reads the Railway error samples instead.
 
 ## Session log
 
@@ -1160,3 +1163,28 @@ last updated 2026-12-15) — manual work, left untouched.
 - Probes: `verify` check-run on main e65cd9c9 success. Quality-audit cron
   2026-12-23 14:01Z: 207 published, 0 needing work, 1 parked, 30 missing phone.
 - Review: self-review only (test and docs, no source change).
+
+### 2026-12-25 — operator now alerts on refused discovery (PR #186)
+
+Inspected `origin/main` 6e39f017. Only other open PR is #164 (rebrand, head
+unchanged in scope since 2026-12-15) — manual work, left untouched. The other
+routines' branches were read only.
+
+- **PR #186**: the operator raises `discovery_failing` when Railway error samples
+  show no Brave key or Brave HTTP 401/402/403; first sight, then weekly. Today's
+  08:08 operator report showed this only as "12 error log lines", "Notify owner:
+  No". It depends on the Operator routine putting `err.message` in
+  `recentErrors.samples` (`docs/OPERATOR.md`); today's real run log matches.
+- Independent review: a cold subagent review found five problems (partial sample
+  read as recovery, long or message-only samples, alert lost when the control API
+  is unreadable, missing key); all addressed.
+- **Still broken, owner only** (checked this run): newest Supplier-Bot bot
+  deployments are still 44578a27 from 2026-12-15 (#174); Brave 402 on the latest
+  run, 2026-12-25 08:43 UTC (#177); OpenAI 401 at 05:23 UTC (#179). #183 (two
+  wrong profiles) left to the owner. Railway also shows an environment patch
+  staged since 2026-11-07; not examined or applied.
+- `npm audit`: 3 (1 moderate, 2 critical), vitest/tinypool only, needs the major
+  bump. `npm outdated`: 17 packages behind; none bumped.
+- `npm run check`: Test Files 67 passed (67), Tests 597 passed (597), build ok.
+- Probes: `verify` check-run on main 6e39f017 success. Quality-audit cron
+  2026-12-24 14:04Z: 207 published, 0 needing work, 1 parked, 30 missing phone.
