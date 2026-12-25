@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BotSettings } from '../domain/settings.js';
-import { assess, sanitiseRailway, settingsChanges, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
+import { assess, sanitiseRailway, settingsChanges, DISCOVERY_FAILING_CODE, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
 import { ControlApiError, type ControlClient, type ComplianceOverview } from './client.js';
 import { decideRecommendations, DEFAULT_STALE_AFTER_HOURS, type PolicyVerdict } from './policy.js';
 
@@ -54,6 +54,8 @@ export interface RunLog {
   lastOwnerNotifiedAt: string | null;
   // When the owner was last told the supervisor is failing; null once it recovers.
   supervisorFailureNotifiedAt?: string | null;
+  // The same for the search provider refusing discovery.
+  discoveryFailureNotifiedAt?: string | null;
   railway: RailwayObservation | null;
 }
 
@@ -109,6 +111,12 @@ function buildOwnerQueue(escalated: PolicyVerdict[], previous: RunLog | null, no
   return [...byTopic.values()];
 }
 
+// Standing fault code -> the run-log field holding when the owner last heard it.
+const STANDING_FAULTS = new Map<string, 'supervisorFailureNotifiedAt' | 'discoveryFailureNotifiedAt'>([
+  [SUPERVISOR_FAILING_CODE, 'supervisorFailureNotifiedAt'],
+  [DISCOVERY_FAILING_CODE, 'discoveryFailureNotifiedAt'],
+]);
+
 function decideNotify(
   findings: Finding[],
   ownerQueue: OwnerQueueItem[],
@@ -119,7 +127,7 @@ function decideNotify(
   const lastNotified = previous?.lastOwnerNotifiedAt ? Date.parse(previous.lastOwnerNotifiedAt) : 0;
   const reminderDue = nowMs - lastNotified > OWNER_REMINDER_DAYS * 86_400_000;
   for (const finding of findings) {
-    if (finding.severity === 'alert' && finding.code !== SUPERVISOR_FAILING_CODE) {
+    if (finding.severity === 'alert' && !STANDING_FAULTS.has(finding.code)) {
       reasons.push(`ALERT ${finding.code}: ${finding.message}`);
     }
   }
@@ -130,27 +138,29 @@ function decideNotify(
   if (ownerQueue.length > 0 && reminderDue && reasons.length === 0) {
     reasons.push(`REMINDER: ${ownerQueue.length} decision(s) still waiting on you`);
   }
-  // A standing fault only the owner can fix: said when first seen, then weekly,
-  // and included in any other notification. It has its own clock so that it and
-  // the reminders above cannot silence each other.
-  const failing = findings.find(finding => finding.code === SUPERVISOR_FAILING_CODE);
-  if (failing) {
-    const told = previous?.supervisorFailureNotifiedAt;
-    const due = !told || nowMs - Date.parse(told) > OWNER_REMINDER_DAYS * 86_400_000;
-    if (due || reasons.length > 0) reasons.push(`ALERT ${failing.code}: ${failing.message}`);
+  // Standing faults only the owner can fix: said when first seen, then weekly,
+  // and included in any other notification. Each has its own clock so that they
+  // and the reminders above cannot silence each other.
+  const standing = findings.filter(finding => STANDING_FAULTS.has(finding.code));
+  const standingDue = standing.some(finding => {
+    const told = previous?.[STANDING_FAULTS.get(finding.code)!];
+    return !told || nowMs - Date.parse(told) > OWNER_REMINDER_DAYS * 86_400_000;
+  });
+  if (standingDue || reasons.length > 0) {
+    for (const finding of standing) reasons.push(`ALERT ${finding.code}: ${finding.message}`);
   }
   return { needed: reasons.length > 0, reasons };
 }
 
-function supervisorNotifiedAt(findings: Finding[], notify: { needed: boolean }, previous: RunLog | null, nowIso: string): string | null {
-  if (!findings.some(finding => finding.code === SUPERVISOR_FAILING_CODE)) return null;
-  return notify.needed ? nowIso : (previous?.supervisorFailureNotifiedAt ?? null);
+function standingNotifiedAt(code: string, findings: Finding[], notify: { needed: boolean }, previous: RunLog | null, nowIso: string): string | null {
+  if (!findings.some(finding => finding.code === code)) return null;
+  return notify.needed ? nowIso : (previous?.[STANDING_FAULTS.get(code)!] ?? null);
 }
 
-// The reminder clock for decisions and other alerts. A message carrying only the
-// standing supervisor alert leaves it alone, or it would push those back.
+// The reminder clock for decisions and other alerts. A message carrying only
+// standing-fault alerts leaves it alone, or it would push those back.
 function ownerNotifiedAt(notify: { reasons: string[] }, previous: RunLog | null, nowIso: string): string | null {
-  const other = notify.reasons.some(reason => !reason.startsWith(`ALERT ${SUPERVISOR_FAILING_CODE}:`));
+  const other = notify.reasons.some(reason => ![...STANDING_FAULTS.keys()].some(code => reason.startsWith(`ALERT ${code}:`)));
   return other ? nowIso : (previous?.lastOwnerNotifiedAt ?? null);
 }
 
@@ -163,7 +173,7 @@ function controlHost(baseUrl: string): string {
 }
 
 function failureLog(
-  base: Omit<RunLog, 'finishedAt' | 'botVersion' | 'settings' | 'supervisor' | 'queues' | 'metrics' | 'compliance' | 'findings' | 'recommendations' | 'counts' | 'ownerQueue' | 'notifyOwner' | 'lastOwnerNotifiedAt' | 'supervisorFailureNotifiedAt'>,
+  base: Omit<RunLog, 'finishedAt' | 'botVersion' | 'settings' | 'supervisor' | 'queues' | 'metrics' | 'compliance' | 'findings' | 'recommendations' | 'counts' | 'ownerQueue' | 'notifyOwner' | 'lastOwnerNotifiedAt' | 'supervisorFailureNotifiedAt' | 'discoveryFailureNotifiedAt'>,
   findings: Finding[],
   previous: RunLog | null,
   nowMs: number,
@@ -321,7 +331,11 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
       ownerQueue,
       notifyOwner,
       lastOwnerNotifiedAt: ownerNotifiedAt(notifyOwner, previous, startedAt),
-      supervisorFailureNotifiedAt: supervisorNotifiedAt(findings, notifyOwner, previous, startedAt),
+      supervisorFailureNotifiedAt: standingNotifiedAt(SUPERVISOR_FAILING_CODE, findings, notifyOwner, previous, startedAt),
+      // No error lines supplied means unknown, not recovered: keep the clock.
+      discoveryFailureNotifiedAt: railway?.recentErrors
+        ? standingNotifiedAt(DISCOVERY_FAILING_CODE, findings, notifyOwner, previous, startedAt)
+        : (previous?.discoveryFailureNotifiedAt ?? null),
     };
   } finally {
     await client.logout();

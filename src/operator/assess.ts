@@ -74,6 +74,10 @@ const SUPERVISOR_MAX_SILENCE_HOURS = SUPERVISOR_EXPECTED_EVERY_HOURS * 2 + 1;
 // Must stay well within the number of log entries run.ts fetches.
 const SUPERVISOR_FAILING_STREAK = 4;
 export const SUPERVISOR_FAILING_CODE = 'supervisor_failing';
+export const DISCOVERY_FAILING_CODE = 'discovery_failing';
+// Brave refusing the key or the account (401/402/403) only the owner can fix.
+// Timeouts, 429s and 5xx pass on their own and stay a plain error-line warning.
+const SEARCH_REFUSED_PATTERN = /Brave Search failed with HTTP (40[123])\b/;
 const QUEUE_BACKLOG_WARN = 100;
 const SPEND_WARN_FRACTION = 0.8;
 const BAD_DEPLOY_STATES = new Set(['FAILED', 'CRASHED']);
@@ -198,6 +202,10 @@ export function assess(input: AssessInput): Finding[] {
     }
     if (railway.recentErrors && railway.recentErrors.count > 0) {
       add('warn', 'railway_errors', `${railway.recentErrors.count} error log lines in the last ${railway.recentErrors.windowHours}h`);
+    }
+    const refused = railway.recentErrors?.samples.map(line => SEARCH_REFUSED_PATTERN.exec(line)).find(Boolean);
+    if (refused) {
+      add('alert', DISCOVERY_FAILING_CODE, `supplier discovery is failing: Brave Search returns HTTP ${refused[1]}; check the Brave account and BRAVE_API_KEY`);
     }
   } else {
     add('info', 'railway_not_checked', 'no Railway observation supplied for this run');

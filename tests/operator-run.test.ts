@@ -293,6 +293,56 @@ describe('runOperator: standing supervisor failure', () => {
   });
 });
 
+describe('runOperator: refused discovery', () => {
+  const refused = (status = 402) => `2026-10-10T08:43:05Z supplier-bot-worker Supplier Bot job failed (queue discovery): Brave Search failed with HTTP ${status}`;
+  const observation = (samples?: string[]) => ({
+    checkedAt: new Date(NOW).toISOString(),
+    services: [{ name: 'supplier-bot-control', status: 'SUCCESS' }, { name: 'supplier-bot-worker', status: 'SUCCESS' }],
+    ...(samples ? { recentErrors: { count: samples.length, windowHours: 24, samples } } : {}),
+  });
+
+  // One applied run per day; `undefined` is a run with no error lines supplied.
+  async function days(samples: Array<string[] | undefined>, fake = () => new FakeClient()): Promise<string[][]> {
+    const reasons: string[][] = [];
+    for (const [day, lines] of samples.entries()) {
+      const options = opts(true, { railway: observation(lines), now: () => NOW + day * 86_400_000 });
+      const log = await runOperator(asClient(fake()), 'https://bot.example', options);
+      await writeRunLog(log, null, dir);
+      reasons.push(log.notifyOwner.reasons.map(reason => reason.split(':')[0] ?? ''));
+    }
+    return reasons;
+  }
+
+  it.each([401, 402, 403])('alerts on HTTP %i', async status => {
+    expect(await days([[refused(status)]])).toEqual([['ALERT discovery_failing']]);
+  });
+
+  it.each([429, 500])('only warns on a passing HTTP %i', async status => {
+    expect(await days([[refused(status)]])).toEqual([[]]);
+  });
+
+  it('tells the owner when first seen, then only weekly', async () => {
+    const reasons = await days(Array.from({ length: 9 }, () => [refused()]));
+    expect(reasons.map(item => item.length)).toEqual([1, 0, 0, 0, 0, 0, 0, 0, 1]);
+  });
+
+  it('keeps the clock when a run has no error lines, and restarts it after recovery', async () => {
+    const reasons = await days([[refused()], undefined, [refused()], [], [refused()]]);
+    expect(reasons.map(item => item.length)).toEqual([1, 0, 0, 0, 1]);
+  });
+
+  it('shares a notification with the failing supervisor without resetting either weekly', async () => {
+    const broken = () => {
+      const fake = new FakeClient();
+      fake.agentLog.mockResolvedValue(Array.from({ length: 4 }, (): AgentLogEntry => ({ ...goodLog, kind: 'ai_skipped', skippedReason: 'call_failed' })));
+      return fake;
+    };
+    const reasons = await days(Array.from({ length: 9 }, () => [refused()]), broken);
+    expect(reasons[0]).toEqual(['ALERT supervisor_failing', 'ALERT discovery_failing']);
+    expect(reasons.map(item => item.length)).toEqual([2, 0, 0, 0, 0, 0, 0, 0, 2]);
+  });
+});
+
 describe('runOperator: failures', () => {
   it('an API error after login produces an alert log and still logs out', async () => {
     const fake = new FakeClient();
