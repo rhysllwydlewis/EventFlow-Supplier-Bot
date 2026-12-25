@@ -331,6 +331,35 @@ describe('runOperator: refused discovery', () => {
     expect(reasons.map(item => item.length)).toEqual([1, 0, 0, 0, 1]);
   });
 
+  it('alerts on a missing key', async () => {
+    expect(await days([['discovery: BRAVE_API_KEY is not configured']])).toEqual([['ALERT discovery_failing']]);
+  });
+
+  it('does not treat a sample without the Brave line as recovery', async () => {
+    const reasons = await days([[refused()], ['crawl: page timed out'], [refused()]]);
+    expect(reasons.map(item => item.length)).toEqual([1, 0, 0]);
+  });
+
+  it('still alerts when the control API cannot be read', async () => {
+    const reasons = await days([[refused()]], () => new FakeClient({ loginError: new ControlApiError('login rejected', 401) }));
+    expect(reasons).toEqual([['ALERT operator_cannot_login', 'ALERT discovery_failing']]);
+  });
+
+  it('does not push back a decision reminder when it starts part-way through the week', async () => {
+    const items = [scope('b', ['Venues', 'Catering'], 2)];
+    const reasons: string[][] = [];
+    let previous: Awaited<ReturnType<typeof runOperator>> | null = null;
+    for (let day = 0; day < 9; day += 1) {
+      const options = opts(true, { railway: observation(day >= 6 ? [refused()] : []), now: () => NOW + day * 86_400_000, staleAfterHours: 24 * 60 });
+      const log = await runOperator(asClient(new FakeClient({ items })), 'https://bot.example', options);
+      await writeRunLog(log, previous, dir);
+      previous = log;
+      reasons.push(log.notifyOwner.reasons.map(reason => reason.split(':')[0] ?? ''));
+    }
+    expect(reasons[6]).toEqual(['ALERT discovery_failing']);
+    expect(reasons[8]).toEqual(['REMINDER', 'ALERT discovery_failing']);
+  });
+
   it('shares a notification with the failing supervisor without resetting either weekly', async () => {
     const broken = () => {
       const fake = new FakeClient();

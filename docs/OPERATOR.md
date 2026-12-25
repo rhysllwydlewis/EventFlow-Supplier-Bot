@@ -48,7 +48,7 @@ status of the control and worker services and a count of recent error lines.
 | --- | --- |
 | control `/health` or `/ready` failing, no fresh worker, idle alert, emergency stop, bad Railway deployment (FAILED/CRASHED), operator cannot log in, control API erroring after login | **alert** (notifies the owner) |
 | the AI supervisor's last 4 or more AI cycles all failed (`call_failed` / `circuit_open` / `openai_not_configured`) | **alert**, notified when first seen, then weekly and alongside any other notification |
-| the Railway error samples show Brave Search refusing discovery (HTTP 401/402/403) | **alert**, notified when first seen, then weekly and alongside any other notification |
+| the Railway error samples show discovery refused: no Brave key, or Brave Search HTTP 401/402/403 | **alert**, notified when first seen, then weekly and alongside any other notification |
 | bot paused/stopped, queue backlog > 100, supervisor silent > 13h or skipping cycles, AI spend ≥ 80% of the soft cap, compliance backlog or unreadable, Railway error lines, Railway report missing the control or worker service | warn (logged) |
 | any watched setting changed since the previous run (and by whom) | info (logged) |
 
@@ -134,8 +134,12 @@ steps:
 2. `npm ci && npm run build`.
 3. Railway pass using read-only tools only (deployment status and recent error
    lines for `supplier-bot-control` and `supplier-bot-worker` in production);
-   write the observation JSON, putting the newest error lines (up to 5, message
-   included) in `recentErrors.samples`; the discovery alert reads them. The bot logs with pino, whose numeric level is
+   write the observation JSON, putting up to 5 of the newest error lines
+   in `recentErrors.samples`; the discovery alert reads them. Make each a short
+   extract (under 250 characters; over 300 rejects the whole file) that carries
+   `err.message`, because the log `message` alone says only "Supplier Bot job
+   failed". For example: `2026-12-25T08:43Z discovery: Brave Search failed with
+   HTTP 402`. The bot logs with pino, whose numeric level is
    not Railway's `level`: filter on `@level>=40` (warnings, including supervisor
    failures) or `@level>=50` (errors only). `level=error` returns nothing even
    while jobs are failing.

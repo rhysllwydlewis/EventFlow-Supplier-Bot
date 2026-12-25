@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BotSettings } from '../domain/settings.js';
-import { assess, sanitiseRailway, settingsChanges, DISCOVERY_FAILING_CODE, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
+import { assess, discoveryFindings, sanitiseRailway, settingsChanges, DISCOVERY_FAILING_CODE, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
 import { ControlApiError, type ControlClient, type ComplianceOverview } from './client.js';
 import { decideRecommendations, DEFAULT_STALE_AFTER_HOURS, type PolicyVerdict } from './policy.js';
 
@@ -183,6 +183,8 @@ function failureLog(
   // run still produces a log and an alert rather than failing silently. The
   // owner queue is carried forward unchanged.
   const ownerQueue = previous?.ownerQueue ?? [];
+  // The log lines come from Railway, so they still count when the bot is unreadable.
+  findings.push(...discoveryFindings(base.railway));
   const notifyOwner = decideNotify(findings, ownerQueue, previous, nowMs);
   return {
     ...base,
@@ -332,10 +334,11 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
       notifyOwner,
       lastOwnerNotifiedAt: ownerNotifiedAt(notifyOwner, previous, startedAt),
       supervisorFailureNotifiedAt: standingNotifiedAt(SUPERVISOR_FAILING_CODE, findings, notifyOwner, previous, startedAt),
-      // No error lines supplied means unknown, not recovered: keep the clock.
-      discoveryFailureNotifiedAt: railway?.recentErrors
-        ? standingNotifiedAt(DISCOVERY_FAILING_CODE, findings, notifyOwner, previous, startedAt)
-        : (previous?.discoveryFailureNotifiedAt ?? null),
+      // Only a window with no errors at all shows recovery. Otherwise the Brave
+      // line may just be missing from the few samples, so keep the clock.
+      discoveryFailureNotifiedAt:
+        standingNotifiedAt(DISCOVERY_FAILING_CODE, findings, notifyOwner, previous, startedAt) ??
+        (railway?.recentErrors?.count === 0 ? null : (previous?.discoveryFailureNotifiedAt ?? null)),
     };
   } finally {
     await client.logout();
