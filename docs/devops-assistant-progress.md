@@ -1133,3 +1133,30 @@ only.
   (reminder clock, fetch depth 40) had a self-review only.
 - Newly examined: operator code and run report, Railway error logs.
 
+
+### 2026-12-24 — issue #181 checked: not a bug; regression test added
+
+Inspected `origin/main` e65cd9c9 (merged into this branch). Only other open PR is #164 (rebrand,
+last updated 2026-12-15) — manual work, left untouched.
+`claude/supplier-bot-operator` (committed today) was read only.
+
+- **#181 does not happen.** It assumed a failed operator run's log becomes the
+  next run's `previous`, losing the weekly supervisor reminder clock.
+  `loadPreviousRun` skips logs with `settings: null`, which every `failureLog()`
+  has. Added a test for failing supervisor, failed run, failing supervisor; it
+  passes on current code and fails if that `settings` guard is removed.
+- **Still broken, owner only** (checked this run): newest Supplier-Bot
+  deployments are still 44578a27 from 2026-12-15 (#174); Brave Search HTTP 402 on
+  every attempt through 2026-12-24 08:43 UTC (#177); operator report
+  2026-12-24 08:08 shows the supervisor `call_failed` for 40+ cycles (#179).
+  #183 (two wrong profiles still published) is left to the owner: the unpublish
+  was denied to another routine, so this one did not attempt it.
+- That operator report lists both services as `SUCCESS` although they run
+  9-day-old code: a deploy status check does not show a stalled deploy.
+- `npm audit`: 3 (1 moderate, 2 critical), vitest/tinypool only, needs the major
+  bump; `npm audit --omit=dev`: found 0 vulnerabilities. `npm outdated`: 17
+  packages behind; none bumped.
+- `npm run check`: Test Files 67 passed (67), Tests 585 passed (585), build ok.
+- Probes: `verify` check-run on main e65cd9c9 success. Quality-audit cron
+  2026-12-23 14:01Z: 207 published, 0 needing work, 1 parked, 30 missing phone.
+- Review: self-review only (test and docs, no source change).
