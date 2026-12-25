@@ -110,3 +110,17 @@ describe('supplier media extraction', () => {
     expect(result[0]?.url).toBe('https://venue.example/media/venue-exterior.jpg');
   });
 });
+
+describe('HTML entities in image attributes', () => {
+  it('stores a decoded query string rather than a literal &amp; or &#038;', () => {
+    const urls = extractSupplierMedia(crawl(`
+      <meta property="og:image" content="https://cdn.example.com/hero-wedding.jpg?mode=crop&amp;width=1920">
+      <img src="/gallery/reception.jpg?format=auto&#038;width=1600" alt="Reception room" width="1600" height="900">
+      <div style="background-image:url(&quot;/gallery/garden.jpg&#x26;v=2&quot;)"></div>
+    `)).map(item => item.url);
+
+    expect(urls).toContain('https://cdn.example.com/hero-wedding.jpg?mode=crop&width=1920');
+    expect(urls).toContain('https://venue.example/gallery/reception.jpg?format=auto&width=1600');
+    expect(urls).toContain('https://venue.example/gallery/garden.jpg&v=2');
+  });
+});

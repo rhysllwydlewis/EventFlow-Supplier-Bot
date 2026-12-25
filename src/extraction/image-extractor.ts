@@ -3,6 +3,7 @@ import {
   supplierMediaEvidenceSchema,
   type SupplierMediaEvidence,
 } from '../domain/supplier-media.js';
+import { decodeHtmlEntities } from './html-entities.js';
 
 const MAX_MEDIA_EVIDENCE = 20;
 const MIN_ACCEPTED_SCORE = 45;
@@ -24,7 +25,7 @@ function htmlAttributes(tag: string): Record<string, string> {
   while ((match = pattern.exec(body))) {
     const key = (match[1] || '').toLowerCase();
     if (!key) continue;
-    attrs[key] = match[2] ?? match[3] ?? match[4] ?? '';
+    attrs[key] = decodeHtmlEntities(match[2] ?? match[3] ?? match[4] ?? '');
   }
   return attrs;
 }

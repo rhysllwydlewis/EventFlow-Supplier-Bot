@@ -1,3 +1,4 @@
+import { decodeHtmlEntities } from '../extraction/html-entities.js';
 import type { ShadowProfile } from '../domain/shadow-profile.js';
 import type { SupplierMediaEvidence } from '../domain/supplier-media.js';
 
@@ -23,8 +24,10 @@ const GENERIC_PACKAGE_WORDS = new Set([
   'package', 'packages', 'the', 'and', 'for', 'with', 'our', 'your', 'a', 'an', 'of', 'to', 'on', 'in', 'plus',
 ]);
 
+// Package names can still carry `&#8217;` and the like, which would otherwise
+// become required tokens ("8217") that a decoded alt text never contains.
 function significantTokens(value: string): string[] {
-  return value
+  return decodeHtmlEntities(value)
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)

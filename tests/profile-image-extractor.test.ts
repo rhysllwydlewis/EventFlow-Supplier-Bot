@@ -125,3 +125,34 @@ describe('supplier profile image extraction', () => {
     expect(result?.score).toBe(100);
   });
 });
+
+describe('HTML entities in logo attributes', () => {
+  it('decodes the logo URL and still matches a business name containing an ampersand', () => {
+    const result = extractSupplierProfileImage(crawl(`
+      <title>Smith &amp; Sons | Catering</title>
+      <header><img src="/media/mark.png?v=2&amp;w=300" alt="Smith &amp; Sons logo" width="300" height="100"></header>
+    `));
+
+    expect(result?.url).toBe('https://venue.example/media/mark.png?v=2&w=300');
+    expect(result?.alt).toContain('Smith & Sons');
+  });
+
+  it('decodes a JSON-LD logo URL instead of truncating it at the entity', () => {
+    const result = extractSupplierProfileImage(crawl(`
+      <script type="application/ld+json">
+        {"@type":"LocalBusiness","name":"Venue Example","logo":"https://venue.example/l.png?a=1&#038;b=2"}
+      </script>
+    `));
+
+    expect(result?.url).toBe('https://venue.example/l.png?a=1&b=2');
+  });
+
+  it('matches an ampersand business name against a filename that omits it', () => {
+    const result = extractSupplierProfileImage(crawl(`
+      <title>Smith &amp; Sons</title>
+      <header><img src="/smith-sons-logo.jpg"></header>
+    `));
+
+    expect(result?.url).toBe('https://venue.example/smith-sons-logo.jpg');
+  });
+});
