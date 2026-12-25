@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-25T080822Z",
+  "startedAt": "2026-12-25T08:08:22.677Z",
+  "applied": true,
+  "controlHost": "supplier-bot-control-production.up.railway.app",
+  "railway": {
+    "checkedAt": "2026-12-25T08:08:14.522Z",
+    "services": [
+      {
+        "name": "supplier-bot-control",
+        "status": "SUCCESS",
+        "commit": "44578a27",
+        "deployedAt": "2026-12-15T18:03:55Z"
+      },
+      {
+        "name": "supplier-bot-worker",
+        "status": "SUCCESS",
+        "commit": "44578a27",
+        "deployedAt": "2026-12-15T18:03:55Z"
+      }
+    ],
+    "recentErrors": {
+      "count": 12,
+      "windowHours": 24,
+      "samples": [
+        "2026-12-25T02:43:06Z supplier-bot-worker Supplier Bot job failed (queue discovery, [redacted]): Brave Search failed with HTTP 402",
+        "2026-12-25T02:41:05Z supplier-bot-worker Supplier Bot job failed (queue discovery, [redacted]): Brave Search failed with HTTP 402",
+        "2026-12-25T02:40:06Z supplier-bot-worker Supplier Bot job failed (queue discovery, [redacted]): Brave Search failed with HTTP 402",
+        "2026-12-24T20:43:05Z supplier-bot-worker Supplier Bot job failed (queue discovery, [redacted]): Brave Search failed with HTTP 402",
+        "2026-12-24T20:41:04Z supplier-bot-worker Supplier Bot job failed (queue discovery, [redacted]): Brave Search failed with HTTP 402"
+      ]
+    },
+    "notes": []
+  },
+  "finishedAt": "2026-12-25T08:08:23.254Z",
+  "botVersion": "0.8.0",
+  "settings": {
+    "id": "global",
+    "mode": "live",
+    "runState": "running",
+    "discoveryEnabled": true,
+    "publishingEnabled": true,
+    "refreshEnabled": true,
+    "claimNoticesEnabled": true,
+    "marketingEnabled": false,
+    "seoIndexingEnabled": true,
+    "dailyTarget": 10,
+    "dailyHardLimit": 30,
+    "maxCrawlsPerDay": 100,
+    "minimumPublicationQuality": 75,
+    "softAiSpendGbpPerDay": 5,
+    "hardAiSpendGbpPerDay": 10,
+    "activeCampaignId": "campaign_south_wales_venues_pilot",
+    "updatedAt": "2026-10-05T17:23:31.709Z",
+    "updatedBy": "ai-supervisor"
+  },
+  "supervisor": {
+    "lastCycleAt": "2026-12-25T05:23:26.043Z",
+    "lastKind": "ai_skipped",
+    "lastSkippedReason": "call_failed"
+  },
+  "queues": {
+    "orchestration": {
+      "waiting": 0,
+      "failed": 1
+    },
+    "discovery": {
+      "waiting": 0,
+      "failed": 57
+    },
+    "crawl": {
+      "waiting": 0,
+      "failed": 14
+    },
+    "browserCrawl": {
+      "waiting": 0,
+      "failed": 1
+    },
+    "extraction": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "enrichment": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "compliance": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "composition": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "quality": {
+      "waiting": 0,
+      "failed": 0
+    },
+    "publication": {
+      "waiting": 0,
+      "failed": 150
+    },
+    "refresh": {
+      "waiting": 0,
+      "failed": 0
+    }
+  },
+  "metrics": {
+    "candidatesToday": 0,
+    "crawlsToday": 0,
+    "aiReservedGbp": 0,
+    "aiCallsToday": 0,
+    "aiInputTokensToday": 0,
+    "aiOutputTokensToday": 0,
+    "aiEstimatedCostGbpToday": 0,
+    "braveSearchesToday": 3,
+    "braveResultsSeenToday": 0
+  },
+  "compliance": {
+    "totalProfiles": 739,
+    "assessed": 739,
+    "pending": 0,
+    "publicationEligible": 197,
+    "review": 44,
+    "blocked": 513,
+    "seoReady": 182
+  },
+  "findings": [
+    {
+      "severity": "warn",
+      "code": "supervisor_skipped",
+      "message": "last supervisor cycle was skipped: call_failed"
+    },
+    {
+      "severity": "alert",
+      "code": "supervisor_failing",
+      "message": "the AI supervisor has failed its last 40 or more cycles; check the worker logs and OPENAI_API_KEY"
+    },
+    {
+      "severity": "warn",
+      "code": "railway_errors",
+      "message": "12 error log lines in the last 24h"
+    }
+  ],
+  "recommendations": [],
+  "counts": {
+    "pending": 0,
+    "approved": 0,
+    "dismissed": 0,
+    "escalated": 0
+  },
+  "ownerQueue": [],
+  "notifyOwner": {
+    "needed": false,
+    "reasons": []
+  },
+  "lastOwnerNotifiedAt": "2026-10-10T12:00:15.860Z",
+  "supervisorFailureNotifiedAt": "2026-12-24T08:08:21.083Z"
+}
