@@ -3,6 +3,7 @@ import {
   supplierMediaEvidenceSchema,
   type SupplierMediaEvidence,
 } from '../domain/supplier-media.js';
+import { decodeHtmlEntities } from './html-entities.js';
 
 const MIN_PROFILE_IMAGE_SCORE = 76;
 const LOGO_HINT_RE = /\b(logo|brand|branding|site[-_ ]?identity|wordmark)\b/i;
@@ -32,7 +33,7 @@ function htmlAttributes(tag: string): Record<string, string> {
   while ((match = pattern.exec(body))) {
     const key = (match[1] || '').toLowerCase();
     if (!key) continue;
-    attrs[key] = match[2] ?? match[3] ?? match[4] ?? '';
+    attrs[key] = decodeHtmlEntities(match[2] ?? match[3] ?? match[4] ?? '');
   }
   return attrs;
 }
@@ -104,7 +105,8 @@ function resolveImageUrl(raw: string, pageUrl: string): URL | null {
 }
 
 function normalizeIdentity(value: string): string {
-  return value.toLowerCase().replace(/&amp;/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
+  // "Smith & Sons", "smith-and-sons" and "smith-sons" must all compare equal.
+  return decodeHtmlEntities(value).toLowerCase().replace(/\band\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function identityMatches(value: string, identityNames: string[]): boolean {
@@ -287,7 +289,7 @@ function jsonLdLogoUrls(html: string): string[] {
   }
 
   jsonLdValues(html).forEach(visit);
-  return [...new Set(urls)].slice(0, 20);
+  return [...new Set(urls.map(decodeHtmlEntities))].slice(0, 20);
 }
 
 function imageTags(fragment: string): string[] {

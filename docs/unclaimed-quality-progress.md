@@ -965,3 +965,12 @@ queue still blocked on credentials.
 - The two recommended unpublishes (Dragon Water Services, Celtica Education) are **still listed** in the public supplier list. Issue #183 has no owner approval, so the denied call was not retried.
 - 0 fixed / 0 written / 0 unpublished, no code changes.
 - **Still open (owner):** #183 (the two unpublishes and the 15 directory/listing-named profiles); #177 (Brave Search 402); #174 (deploys stalled); same list as 12-23.
+
+**2026-12-25 (scheduled, unattended)** — Audit queue pulled live; no re-crawl refresh and no supplier data written. One code fix.
+
+- Activity check: today's commits are the Dev-Ops handoff and operator change (#186); one open PR, #164 (owner's rename) — left alone.
+- Queue: 208 published, **1 needing work**: hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags`), still blocked on no local shadow profile. The site could not be read from this sandbox (connection closed), so yesterday's open question (does the home page JSON-LD carry `serviceType`?) is still open.
+- **Fixed in code:** image and logo URLs, and their alt text, were stored still HTML-encoded (`&amp;`, `&#038;`; a JSON-LD logo URL with `&#038;` was cut off at the `#`). Three live `profilePhotoUrl`s hold a literal `&amp;`: hensolcastle.com (unconfirmed whether it loads; unreachable from here), `sup_bot_96b76d55c31b16950e9f6666` Potters Pub and `sup_bot_dc47f046a53fd5104e09087e` wed2b (both load, the resize parameters are just ignored). The fix does not repair stored values: the audit only patches reported gaps. It also does not reach production until deploys resume (#174).
+- **Found, owner call:** three unowned demo suppliers from EventFlow's `seed.js` are in the public supplier list with `source.unsplash.com` stock photos (that host answered 503): The Willow Barn Venue (`sup_xmkgxc6kd04f`), Green Oak Catering (`sup_suj0sb6kd04f`), Snapshot Photography (`sup_5n2run6kd04f`). They are not bot profiles, so nothing was changed.
+- The two #183 unpublishes have no owner approval; not retried.
+- **Still open (owner):** the three demo suppliers; #183; #177 (Brave 402); #174 (deploys stalled); same list as 12-24.
