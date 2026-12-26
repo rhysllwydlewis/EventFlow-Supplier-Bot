@@ -115,6 +115,11 @@ whole point of Shadow-first design is caution before real supplier contact.
   `brave_http_402`, but its public progress file hides it while Phase 3 is
   `not_started`, so the operator reads the Railway error samples instead.
 
+- `eventflow-publication.service.ts`, `eventflow_public_profile_path_missing`
+  path: passes `retryAt(1)`, so that failure is always scheduled 30s out however
+  many attempts it has had, and is re-sent at every reconcile (found
+  2026-12-26 by review, not fixed; not checked against production logs).
+
 ## Session log
 
 ### 2026-12-10 — quiet cycle
@@ -1188,3 +1193,30 @@ routines' branches were read only.
 - `npm run check`: Test Files 67 passed (67), Tests 597 passed (597), build ok.
 - Probes: `verify` check-run on main 6e39f017 success. Quality-audit cron
   2026-12-24 14:04Z: 207 published, 0 needing work, 1 parked, 30 missing phone.
+
+### 2026-12-26 — ineligible candidates now back off to 6h
+
+Inspected `origin/main` ac17f738. Only other open PR is #164 (rebrand), left
+alone. #187 (other routine, merged 2026-12-25 18:11) not touched; other branches
+not modified.
+
+- `retryAt` bounded its exponent at 8, so the documented 6h cap was really
+  2h8m. Production logs showed about 537 "marked ineligible" lines in 130
+  minutes (507 `compliance_block`). Only `ineligible` now reaches 6h; `failed`
+  stays at about 2h so an EventFlow outage does not delay publishing further.
+  Side effect: a candidate unblocked without a recrawl (e.g. a lowered quality
+  floor) can now wait up to 6h to be sent. No caps, gates or thresholds changed.
+- Independent review: a cold subagent review passed the first version (6h for
+  both paths) and flagged the outage delay; the change was narrowed to
+  `ineligible` and that final diff was self-reviewed only.
+- `npm audit`: 3 (1 moderate, 2 critical); `--omit=dev`: 0. `npm outdated`: 17
+  packages behind; none bumped.
+- `npm run check`: Test Files 69 passed (69), Tests 605 passed (605), build ok.
+- **Still broken, owner only** (checked this run): newest deployments are still
+  2026-12-15 (#174), so this fix is not live; Brave 402 on the latest run,
+  2026-12-26 08:43 UTC (#177); OpenAI 401 at 05:23 UTC (#179). A staged Railway
+  environment patch from 2026-11-07 is still pending; not examined. #183 left to
+  the owner.
+- Probe: quality-audit cron 2026-12-25 14:02Z: 207 published, 0 needing work,
+  1 parked, 30 missing phone.
+
