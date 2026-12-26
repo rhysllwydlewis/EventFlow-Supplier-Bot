@@ -37,7 +37,7 @@ const deterministic: ShadowProfile = {
   category: 'Venues',
   location: 'Cardiff',
   website: 'https://example.com/',
-  description: 'Example Venue is listed on EventFlow as a venues supplier serving Cardiff. This profile has been compiled from publicly available business information and can be claimed by the business owner.',
+  description: 'Example Venue is listed on Event-Flow.co.uk as a venues supplier serving Cardiff. This profile has been compiled from publicly available business information and can be claimed by the business owner.',
   publicEmail: 'hello@example.com',
   publicPhone: '029 2000 0000',
   advertisedPrices: ['From £900'],
@@ -56,7 +56,7 @@ const deterministic: ShadowProfile = {
 };
 
 describe('Shadow compliance gate', () => {
-  it('detects near-verbatim source wording and falls back to publication-safe EventFlow prose', () => {
+  it('detects near-verbatim source wording and falls back to publication-safe Event-Flow.co.uk prose', () => {
     const copied: ShadowProfile = {
       ...deterministic,
       description: evidence[0]!.excerpt,

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const source = readFileSync('src/services/discovery.service.ts', 'utf8');
 
 describe('discovery cycle', () => {
-  it('skips a domain that is already a published EventFlow supplier before claiming a daily slot', () => {
+  it('skips a domain that is already a published Event-Flow.co.uk supplier before claiming a daily slot', () => {
     // A Hard Reset wipes candidate history so the operator can start over,
     // but must never make the bot forget a domain it has already published
     // -- otherwise every future discovery cycle re-crawls, re-extracts and
@@ -22,7 +22,7 @@ describe('discovery cycle', () => {
     expect(source).toContain('alreadyPublishedSkipped');
   });
 
-  it('checks EventFlow directly for a business that signed up on its own, before claiming a daily slot', () => {
+  it('checks Event-Flow.co.uk directly for a business that signed up on its own, before claiming a daily slot', () => {
     // published_suppliers only ever gets a row from this bot's own
     // successful publishes -- it structurally cannot know about a business
     // that registered on EventFlow directly. Checked after every free local
