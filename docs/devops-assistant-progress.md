@@ -1208,7 +1208,7 @@ not modified.
   floor) can now wait up to 6h to be sent. No caps, gates or thresholds changed.
 - Independent review: a cold subagent review passed the first version (6h for
   both paths) and flagged the outage delay; the change was narrowed to
-  `ineligible` and that final diff was self-reviewed only.
+  `ineligible`; Codex then reviewed that final diff (aa38808) with no findings.
 - `npm audit`: 3 (1 moderate, 2 critical); `--omit=dev`: 0. `npm outdated`: 17
   packages behind; none bumped.
 - `npm run check`: Test Files 69 passed (69), Tests 605 passed (605), build ok.
