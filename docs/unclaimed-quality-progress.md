@@ -203,6 +203,13 @@ backlog for a human rather than guessing.
   script's gating is proposed: match the *strictest* existing live-write
   gate in this codebase, not just "not explicitly stopped".
 
+- **hensolcastle's `missingTags` cannot be closed by the current audit, shadow
+  profile or not** (checked 2026-12-26). Neither its home page nor `/weddings/`
+  (2026-12-24) carries JSON-LD `serviceType` or `makesOffer`, the only tag
+  sources the audit reads. Earlier log entries list a "hensolcastle shadow
+  profile" as an owner action; do not ask for it on account of this gap.
+  `/events/` could not be read, so re-check only if the site changes.
+
 ## Session log
 
 **2026-09-16** — First run of this routine (scheduled, unattended).
@@ -974,3 +981,13 @@ queue still blocked on credentials.
 - **Found, owner call:** three unowned demo suppliers from EventFlow's `seed.js` are in the public supplier list with `source.unsplash.com` stock photos (that host answered 503): The Willow Barn Venue (`sup_xmkgxc6kd04f`), Green Oak Catering (`sup_suj0sb6kd04f`), Snapshot Photography (`sup_5n2run6kd04f`). They are not bot profiles, so nothing was changed.
 - The two #183 unpublishes have no owner approval; not retried.
 - **Still open (owner):** the three demo suppliers; #183; #177 (Brave 402); #174 (deploys stalled); same list as 12-24.
+
+**2026-12-26 (scheduled, unattended)** — Audit queue pulled live; nothing written or unpublished.
+
+- Activity check: today's commits are the Dev-Ops fix and handoff (#188); one open PR, #164 (owner's rename, last updated 12-15) — left alone.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored): hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags`), unchanged.
+- Re-crawl: that one site only (robots.txt allows). The home page loaded and its JSON-LD has no `serviceType` or `makesOffer`, which closes the 12-24/12-25 open question: nothing real found, skipped (see "Discovered along the way"). `/events/` reset the connection.
+- 0 fixed / 0 written / 0 unpublished, no code changes.
+- The two #183 unpublishes are still listed and still have no owner approval; not retried.
+- **Still open (owner):** #183 (the two unpublishes and the 15 directory/listing-named profiles); #177 (Brave 402); #174 (deploys stalled); the three demo suppliers from 12-25.
+- Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
