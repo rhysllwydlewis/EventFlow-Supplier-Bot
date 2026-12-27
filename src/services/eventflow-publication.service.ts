@@ -28,8 +28,15 @@ function integrationConfigured(): boolean {
   return Boolean(env.EVENTFLOW_INTERNAL_BASE_URL && env.EVENTFLOW_BOT_HMAC_SECRET);
 }
 
-function retryAt(attempt: number): string {
-  const delayMs = Math.min(6 * 60 * 60_000, 30_000 * (2 ** Math.min(Math.max(attempt - 1, 0), 8)));
+// Doublings of the 30s base delay. Failed sends stop at 8 (about 2h) so that
+// publication resumes reasonably soon after an EventFlow outage. Ineligible
+// candidates need 10 to reach the 6h ceiling.
+const FAILED_MAX_DOUBLINGS = 8;
+const INELIGIBLE_MAX_DOUBLINGS = 10;
+
+function retryAt(attempt: number, maxDoublings = FAILED_MAX_DOUBLINGS): string {
+  const doublings = Math.min(Math.max(attempt - 1, 0), maxDoublings);
+  const delayMs = Math.min(6 * 60 * 60_000, 30_000 * (2 ** doublings));
   return new Date(Date.now() + delayMs).toISOString();
 }
 
@@ -39,9 +46,8 @@ function retryAt(attempt: number): string {
 // every 5 minutes forever, and a *structurally* ineligible candidate (a
 // known non-supplier domain, an active suppression) will keep re-qualifying
 // for retry indefinitely otherwise, crowding the retry query's limited
-// window with candidates that will never actually change. Back it off with
-// the same exponential schedule already used for 'failed' (capped at 6h)
-// instead of hammering it every single cycle.
+// window with candidates that will never actually change. Back it off
+// exponentially, up to 6h, instead of hammering it every single cycle.
 async function markIneligible(candidateId: string, reason: string): Promise<void> {
   const previous = await getEventFlowIngestion(candidateId);
   const nextAttempt = (previous?.attempts ?? 0) + 1;
@@ -50,7 +56,7 @@ async function markIneligible(candidateId: string, reason: string): Promise<void
     status: 'ineligible',
     reason,
     incrementAttempts: true,
-    nextRetryAt: retryAt(nextAttempt),
+    nextRetryAt: retryAt(nextAttempt, INELIGIBLE_MAX_DOUBLINGS),
   });
   // Diagnosing why a specific candidate never made it to EventFlow otherwise
   // requires an authenticated session to /api/publication-diagnostics --

@@ -157,7 +157,7 @@ describe('Phase 2 EventFlow ingestion contract', () => {
     const markIneligibleEnd = publicationSource.indexOf('\n}', markIneligibleStart);
     const markIneligibleFn = publicationSource.slice(markIneligibleStart, markIneligibleEnd);
     expect(markIneligibleFn).toContain('incrementAttempts: true');
-    expect(markIneligibleFn).toContain('nextRetryAt: retryAt(nextAttempt)');
+    expect(markIneligibleFn).toContain('nextRetryAt: retryAt(nextAttempt, INELIGIBLE_MAX_DOUBLINGS)');
     // Every ineligible-marking call site outside the helper itself must go
     // through it, not saveEventFlowIngestionState directly (which would
     // silently drop back to being retried on every cycle).
