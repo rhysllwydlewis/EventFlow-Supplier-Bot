@@ -203,6 +203,7 @@ export async function processEventFlowPublication(candidateId: string): Promise<
 
     if (result.status === 'created' || result.status === 'existing') {
       if (!result.publicProfilePath) {
+        const previous = await getEventFlowIngestion(candidateId);
         await saveEventFlowIngestionState({
           candidateId,
           status: 'failed',
@@ -210,7 +211,7 @@ export async function processEventFlowPublication(candidateId: string): Promise<
           slug: result.slug,
           reason: 'eventflow_public_profile_path_missing',
           incrementAttempts: true,
-          nextRetryAt: retryAt(1),
+          nextRetryAt: retryAt((previous?.attempts ?? 0) + 1),
         });
         throw new Error('EventFlow publication succeeded without a public profile path');
       }
