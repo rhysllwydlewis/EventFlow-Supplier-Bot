@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BotSettings } from '../domain/settings.js';
-import { assess, discoveryFindings, sanitiseRailway, settingsChanges, DISCOVERY_FAILING_CODE, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
+import { assess, deploymentFindings, discoveryFindings, sanitiseRailway, settingsChanges, DISCOVERY_FAILING_CODE, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
 import { ControlApiError, type ControlClient, type ComplianceOverview } from './client.js';
 import { decideRecommendations, DEFAULT_STALE_AFTER_HOURS, type PolicyVerdict } from './policy.js';
 
@@ -183,8 +183,9 @@ function failureLog(
   // run still produces a log and an alert rather than failing silently. The
   // owner queue is carried forward unchanged.
   const ownerQueue = previous?.ownerQueue ?? [];
-  // The log lines come from Railway, so they still count when the bot is unreadable.
-  findings.push(...discoveryFindings(base.railway));
+  // Deployment states and log lines come from Railway, so they still count when
+  // the bot is unreadable.
+  findings.push(...deploymentFindings(base.railway), ...discoveryFindings(base.railway));
   const notifyOwner = decideNotify(findings, ownerQueue, previous, nowMs);
   return {
     ...base,
