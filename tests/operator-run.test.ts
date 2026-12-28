@@ -216,6 +216,23 @@ describe('runOperator', () => {
     expect(log.findings.map(finding => finding.code)).toEqual(expect.arrayContaining(['operator_cannot_login', 'deploy_bad']));
   });
 
+  it('names the network error code, and keeps parse error text out of the log', async () => {
+    const down = new FakeClient();
+    down.login = vi.fn(async () => {
+      throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } });
+    });
+    const unreachable = await runOperator(asClient(down), 'https://bot.example', opts(false));
+    expect(unreachable.findings).toContainEqual(expect.objectContaining({ message: 'control request failed (TypeError ENOTFOUND)' }));
+
+    const garbled = new FakeClient();
+    garbled.status = vi.fn(async () => {
+      throw new SyntaxError('Unexpected token in "private-body"');
+    });
+    const log = await runOperator(asClient(garbled), 'https://bot.example', opts(false));
+    expect(log.findings.map(finding => finding.code)).toContain('operator_api_error');
+    expect(JSON.stringify(log)).not.toContain('private-body');
+  });
+
   it('does not alert on a removed deployment of a service that need not stay up', async () => {
     const railway = { checkedAt: new Date(NOW).toISOString(), services: [{ name: 'supplier-bot-quality-audit', status: 'REMOVED' }] };
     const log = await runOperator(asClient(new FakeClient()), 'https://bot.example', opts(false, { railway }));

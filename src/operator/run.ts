@@ -176,7 +176,11 @@ function controlHost(baseUrl: string): string {
 // response body, and this goes into a committed run log.
 function failureMessage(error: unknown): string {
   if (error instanceof ControlApiError) return error.message;
-  return `control request failed (${error instanceof Error ? error.name : 'unknown error'})`;
+  if (!(error instanceof Error)) return 'control request failed (unknown error)';
+  // fetch hides the reason (ENOTFOUND, ECONNREFUSED, a certificate code) here.
+  const code = (error.cause as { code?: unknown } | undefined)?.code;
+  const detail = typeof code === 'string' && /^[A-Z0-9_]{1,60}$/.test(code) ? ` ${code}` : '';
+  return `control request failed (${error.name}${detail})`;
 }
 
 function failureLog(
