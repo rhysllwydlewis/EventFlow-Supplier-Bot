@@ -134,7 +134,8 @@ steps:
 2. `npm ci && npm run build`.
 3. Railway pass using read-only tools only (deployment status and recent error
    lines for `supplier-bot-control` and `supplier-bot-worker` in production);
-   write the observation JSON, putting up to 5 of the newest error lines
+   write the observation JSON, giving each service the status of its newest
+   deployment (including `REMOVED`), and putting up to 5 of the newest error lines
    in `recentErrors.samples`; the discovery alert reads them. Make each a short
    extract (under 250 characters; over 300 rejects the whole file) that carries
    `err.message`, because the log `message` alone says only "Supplier Bot job

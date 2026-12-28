@@ -206,6 +206,16 @@ describe('runOperator', () => {
     );
   });
 
+  it('still logs and alerts when the control host cannot be reached at all', async () => {
+    const client = new FakeClient({ healthy: false });
+    client.login = vi.fn(async () => {
+      throw new TypeError('fetch failed');
+    });
+    const railway = { checkedAt: new Date(NOW).toISOString(), services: [{ name: 'supplier-bot-control', status: 'REMOVED' }] };
+    const log = await runOperator(asClient(client), 'https://bot.example', opts(true, { railway }));
+    expect(log.findings.map(finding => finding.code)).toEqual(expect.arrayContaining(['operator_cannot_login', 'deploy_bad']));
+  });
+
   it('does not alert on a removed deployment of a service that need not stay up', async () => {
     const railway = { checkedAt: new Date(NOW).toISOString(), services: [{ name: 'supplier-bot-quality-audit', status: 'REMOVED' }] };
     const log = await runOperator(asClient(new FakeClient()), 'https://bot.example', opts(false, { railway }));

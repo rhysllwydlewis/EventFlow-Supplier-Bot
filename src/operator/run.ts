@@ -172,6 +172,13 @@ function controlHost(baseUrl: string): string {
   }
 }
 
+// Network and parse errors are named only: a parse error message can quote the
+// response body, and this goes into a committed run log.
+function failureMessage(error: unknown): string {
+  if (error instanceof ControlApiError) return error.message;
+  return `control request failed (${error instanceof Error ? error.name : 'unknown error'})`;
+}
+
 function failureLog(
   base: Omit<RunLog, 'finishedAt' | 'botVersion' | 'settings' | 'supervisor' | 'queues' | 'metrics' | 'compliance' | 'findings' | 'recommendations' | 'counts' | 'ownerQueue' | 'notifyOwner' | 'lastOwnerNotifiedAt' | 'supervisorFailureNotifiedAt' | 'discoveryFailureNotifiedAt'>,
   findings: Finding[],
@@ -227,8 +234,7 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
   try {
     await client.login();
   } catch (error) {
-    if (!(error instanceof ControlApiError)) throw error;
-    return failureLog(base, [{ severity: 'alert', code: 'operator_cannot_login', message: error.message }, ...healthFindings], previous, nowMs, startedAt);
+    return failureLog(base, [{ severity: 'alert', code: 'operator_cannot_login', message: failureMessage(error) }, ...healthFindings], previous, nowMs, startedAt);
   }
 
   try {
@@ -243,8 +249,7 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
         client.pendingRecommendations(PENDING_FETCH_LIMIT),
       ]);
     } catch (error) {
-      if (!(error instanceof ControlApiError)) throw error;
-      return failureLog(base, [{ severity: 'alert', code: 'operator_api_error', message: error.message }, ...healthFindings], previous, nowMs, startedAt);
+      return failureLog(base, [{ severity: 'alert', code: 'operator_api_error', message: failureMessage(error) }, ...healthFindings], previous, nowMs, startedAt);
     }
     const [status, compliance, campaigns, agentLog, pending] = fetched;
 
