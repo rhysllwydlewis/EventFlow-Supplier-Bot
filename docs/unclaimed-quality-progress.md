@@ -146,7 +146,16 @@ backlog for a human rather than guessing.
       environment's credentials are available in whatever session picks this
       up, and log the actual results here.
 
+- [ ] Detect dead photo URLs (non-200 or non-image) on published unclaimed
+      profiles, in EventFlow's audit queue or in the audit script, so they queue
+      as missing cover/gallery. Needs design: robots.txt, budget, and the audit
+      script only replaces a field EventFlow reports as a gap.
+
 ## Discovered along the way
+
+- **The audit counts a photo URL as a photo without checking that it loads** (found
+  2026-12-27). Hensol Castle's cover and gallery URLs return 404, yet the queue
+  reports no cover or gallery gap. Backlog item below.
 
 - EventFlow's `POST /api/v1/internal/supplier-bot/suppliers/audit-queue` endpoint
   (`routes/supplier-profile-safe.js` in the EventFlow repo) already existed
@@ -990,4 +999,15 @@ queue still blocked on credentials.
 - 0 fixed / 0 written / 0 unpublished, no code changes.
 - The two #183 unpublishes are still listed and still have no owner approval; not retried.
 - **Still open (owner):** #183 (the two unpublishes and the 15 directory/listing-named profiles); #177 (Brave 402); #174 (deploys stalled); the three demo suppliers from 12-25.
+- Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
+
+**2026-12-27 (scheduled, unattended)** — Audit queue pulled live; nothing written or unpublished. Found broken photos the audit cannot see.
+
+- Activity check: today's commits are the Dev-Ops publication-backoff fix (#190) and handoff (#191); no open PR touching the quality area.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored): hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags`), unchanged.
+- **Hensol Castle's photos are dead:** the stored profile/gallery URLs on hensolcastle.com (old `/media/...` paths) return 404, decoded or not; 9 of the 12 unique URLs tried returned 404 and 3 gave no response. Today's home page loads, links no `/media/` image and links many under `wp-content/uploads/`, so the site appears to have been rebuilt. This settles the 12-25 "unconfirmed whether it loads".
+- Not written: the queue reports no photo gap, so the audit would not replace them, and this sandbox has no `MONGODB_URI`, so neither the shadow profile nor the run-state live-write gate can be read. No hand-built refresh call was made.
+- Sample of 9 other profiles' profile photos (one request each, robots.txt honoured): 8 returned an image. `sup_bot_0423332af780bd3037d8b7ed` Le Public Space has a `profilePhotoUrl` that is a Google Drive viewer page, not an image (its cover and gallery URLs are wixstatic images; not fetched). The other 198 bot profiles were not checked.
+- 0 fixed / 0 written / 0 unpublished, no code changes. `crawlSupplierSite` not run; budget counters unreadable from here.
+- **Still open (owner):** Hensol Castle's photos; #183 (the two unpublishes, both still listed, and the 15 directory/listing-named profiles); #177 (Brave 402); #174 (deploys stalled, not re-checked); the three demo suppliers from 12-25.
 - Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).

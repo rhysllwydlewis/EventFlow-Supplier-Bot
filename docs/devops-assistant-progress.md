@@ -115,10 +115,16 @@ whole point of Shadow-first design is caution before real supplier contact.
   `brave_http_402`, but its public progress file hides it while Phase 3 is
   `not_started`, so the operator reads the Railway error samples instead.
 
-- `eventflow-publication.service.ts`, `eventflow_public_profile_path_missing`
-  path: passes `retryAt(1)`, so that failure is always scheduled 30s out however
-  many attempts it has had, and is re-sent at every reconcile (found
-  2026-12-26 by review, not fixed; not checked against production logs).
+- ~~`eventflow_public_profile_path_missing` was always rescheduled 30s out~~
+  **Fixed 2026-12-27, PR #190** (merged).
+
+- 2026-12-27: the 08:08 operator run recorded `recentErrors.count: 0`, but the
+  worker logged `Brave Search failed with HTTP 402` at 02:40-02:43 and
+  08:40-08:43 the same day. Likely the Operator routine filtered on Railway's
+  `level` instead of `@level` (not confirmed; `docs/OPERATOR.md` warns about
+  this). The empty result also cleared `discoveryFailureNotifiedAt`, which reads
+  as a recovery. A code guard (e.g. do not treat zero errors with zero Brave
+  results as recovery) is a candidate for a day the operator area is idle.
 
 ## Session log
 
@@ -1219,4 +1225,25 @@ not modified.
   the owner.
 - Probe: quality-audit cron 2026-12-25 14:02Z: 207 published, 0 needing work,
   1 parked, 30 missing phone.
+
+### 2026-12-27 — missing profile path now backs off (PR #190, merged)
+
+Inspected `origin/main` 4e0e6d22 before the change; 7277a6ac after merge. Only
+other open PR is #164 (rebrand), left alone. `claude/supplier-bot-operator` (ran
+today) was read only; its code and alert were not changed.
+
+- **PR #190**: a send answered without a public profile path now backs off like
+  other failed sends (30s doubling to about 2h). No such error appears in worker
+  logs since 2026-12-20, so this is preventive.
+- `npm run check`: Test Files 70 passed (70), Tests 606 passed (606).
+- Review: cold subagent review and Codex on fcc3e9d4, no findings; `verify` and
+  GitGuardian passed on that head, `verify` passed on main after merge.
+- `npm audit`: 3 (1 moderate, 2 critical), dev-only (`--omit=dev`: 0).
+  `npm outdated`: 17 packages behind; none bumped.
+- Probe: quality-audit cron 2026-12-26 14:03Z: 207 published, 0 needing work,
+  1 parked (needing work), 30 missing phone.
+- **Still broken, owner only** (checked this run): newest control and worker
+  deployments are still 44578a27 from 2026-12-15 (#174), so nothing merged since
+  is live; Brave 402 at 08:43 UTC today (#177); the supervisor is still
+  `call_failed` (#179).
 
