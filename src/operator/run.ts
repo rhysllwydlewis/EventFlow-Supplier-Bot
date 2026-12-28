@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BotSettings } from '../domain/settings.js';
-import { assess, discoveryFindings, sanitiseRailway, settingsChanges, DISCOVERY_FAILING_CODE, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
+import { assess, deploymentFindings, discoveryFindings, sanitiseRailway, settingsChanges, DISCOVERY_FAILING_CODE, SUPERVISOR_FAILING_CODE, type Finding, type RailwayObservation } from './assess.js';
 import { ControlApiError, type ControlClient, type ComplianceOverview } from './client.js';
 import { decideRecommendations, DEFAULT_STALE_AFTER_HOURS, type PolicyVerdict } from './policy.js';
 
@@ -172,6 +172,17 @@ function controlHost(baseUrl: string): string {
   }
 }
 
+// Network and parse errors are named only: a parse error message can quote the
+// response body, and this goes into a committed run log.
+function failureMessage(error: unknown): string {
+  if (error instanceof ControlApiError) return error.message;
+  if (!(error instanceof Error)) return 'control request failed (unknown error)';
+  // fetch hides the reason (ENOTFOUND, ECONNREFUSED, a certificate code) here.
+  const code = (error.cause as { code?: unknown } | undefined)?.code;
+  const detail = typeof code === 'string' && /^[A-Z0-9_]{1,60}$/.test(code) ? ` ${code}` : '';
+  return `control request failed (${error.name}${detail})`;
+}
+
 function failureLog(
   base: Omit<RunLog, 'finishedAt' | 'botVersion' | 'settings' | 'supervisor' | 'queues' | 'metrics' | 'compliance' | 'findings' | 'recommendations' | 'counts' | 'ownerQueue' | 'notifyOwner' | 'lastOwnerNotifiedAt' | 'supervisorFailureNotifiedAt' | 'discoveryFailureNotifiedAt'>,
   findings: Finding[],
@@ -183,8 +194,9 @@ function failureLog(
   // run still produces a log and an alert rather than failing silently. The
   // owner queue is carried forward unchanged.
   const ownerQueue = previous?.ownerQueue ?? [];
-  // The log lines come from Railway, so they still count when the bot is unreadable.
-  findings.push(...discoveryFindings(base.railway));
+  // Deployment states and log lines come from Railway, so they still count when
+  // the bot is unreadable.
+  findings.push(...deploymentFindings(base.railway), ...discoveryFindings(base.railway));
   const notifyOwner = decideNotify(findings, ownerQueue, previous, nowMs);
   return {
     ...base,
@@ -226,8 +238,7 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
   try {
     await client.login();
   } catch (error) {
-    if (!(error instanceof ControlApiError)) throw error;
-    return failureLog(base, [{ severity: 'alert', code: 'operator_cannot_login', message: error.message }, ...healthFindings], previous, nowMs, startedAt);
+    return failureLog(base, [{ severity: 'alert', code: 'operator_cannot_login', message: failureMessage(error) }, ...healthFindings], previous, nowMs, startedAt);
   }
 
   try {
@@ -242,8 +253,7 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
         client.pendingRecommendations(PENDING_FETCH_LIMIT),
       ]);
     } catch (error) {
-      if (!(error instanceof ControlApiError)) throw error;
-      return failureLog(base, [{ severity: 'alert', code: 'operator_api_error', message: error.message }, ...healthFindings], previous, nowMs, startedAt);
+      return failureLog(base, [{ severity: 'alert', code: 'operator_api_error', message: failureMessage(error) }, ...healthFindings], previous, nowMs, startedAt);
     }
     const [status, compliance, campaigns, agentLog, pending] = fetched;
 
