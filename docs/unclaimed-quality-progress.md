@@ -1011,3 +1011,13 @@ queue still blocked on credentials.
 - 0 fixed / 0 written / 0 unpublished, no code changes. `crawlSupplierSite` not run; budget counters unreadable from here.
 - **Still open (owner):** Hensol Castle's photos; #183 (the two unpublishes, both still listed, and the 15 directory/listing-named profiles); #177 (Brave 402); #174 (deploys stalled, not re-checked); the three demo suppliers from 12-25.
 - Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
+
+**2026-12-28 (scheduled, unattended)** — Production offline; no queue, nothing re-crawled or written.
+
+- Activity check: today's commits are the Dev-Ops operator changes and handoff (#193, #194); one open PR, #164 (owner's rename, last updated 12-27 19:30 UTC) — left alone.
+- Audit queue: **not read**. The signed call returned `eventflow_http_404`; `/api/health`, the public supplier list and the `www` home page also returned 404 (the supplier list body was Railway's "Application not found"), checked about 18:00 UTC.
+- Already tracked in rhysllwydlewis/EventFlow#1980 (offline since about 19:30 UTC 12-27; Supplier-Bot comment on #174). Owner notified that it is still down.
+- 0 fixed / 0 written / 0 unpublished, no code changes, no crawl budget spent.
+- **Next run:** once production is back, check the queue and published count against 12-27 (208 published, 1 needing work) before writing anything, since the database contents had not been verified.
+- **Still open (owner):** EventFlow#1980; Hensol Castle's photos; #183; #177 (Brave 402); #174 (deploys); the three demo suppliers from 12-25.
+- Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
