@@ -1021,3 +1021,13 @@ queue still blocked on credentials.
 - **Next run:** once production is back, check the queue and published count against 12-27 (208 published, 1 needing work) before writing anything, since the database contents had not been verified.
 - **Still open (owner):** EventFlow#1980; Hensol Castle's photos; #183; #177 (Brave 402); #174 (deploys); the three demo suppliers from 12-25.
 - Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
+
+**2026-12-29 (scheduled, unattended)** — Production still offline; no queue, nothing re-crawled or written. One small code fix.
+
+- Activity check: today's commits are the Dev-Ops operator change and handoff (#196, #197); one open PR, #164 (owner's rename, last updated 12-27) — left alone.
+- Audit queue: **not read**. `/api/health`, the public supplier list and the `www` home page returned 404 "Application not found" about 18:00 UTC. Railway (read-only) shows no active deployment in the EventFlow project, including `supplier-bot-quality-audit`; the database volumes are still listed. Nothing on Railway was changed. Tracked in rhysllwydlewis/EventFlow#1980.
+- **Fixed in code** ([#198](https://github.com/rhysllwydlewis/EventFlow-Supplier-Bot/pull/198), merged after `verify` and GitGuardian passed on its head): both image extractors accepted Google Drive viewer/folder pages as images (Le Public Space, 12-27). Not live until deploys resume.
+- #198 does not clean stored values. A viewer URL already in a shadow profile is still resent by publication and by audit refreshes, and counts as a photo, so Le Public Space (`sup_bot_0423332af780bd3037d8b7ed`) will not repair itself.
+- 0 fixed / 0 written / 0 unpublished, no crawl budget spent.
+- **Next run:** once production is back, compare the queue and published count with 12-27 (208 published, 1 needing work) before writing anything.
+- **Still open (owner):** EventFlow#1980; Hensol Castle's photos; Le Public Space's profile photo; #183; #177 (Brave 402); #174 (deploys); the three demo suppliers from 12-25.
