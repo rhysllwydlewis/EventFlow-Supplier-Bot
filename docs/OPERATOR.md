@@ -53,7 +53,8 @@ status of the control and worker services and a count of recent error lines.
 | any watched setting changed since the previous run (and by whom) | info (logged) |
 
 The discovery alert counts as recovered (so a new failure is told at once) only
-when the Railway window has no error lines and Brave has returned results today.
+when the Railway window has no error lines and Brave has returned results so far
+in the current UTC day.
 
 ## Approval policy
 
