@@ -52,6 +52,9 @@ status of the control and worker services and a count of recent error lines.
 | bot paused/stopped, queue backlog > 100, supervisor silent > 13h or skipping cycles, AI spend ≥ 80% of the soft cap, compliance backlog or unreadable, Railway error lines, Railway report missing the control or worker service | warn (logged) |
 | any watched setting changed since the previous run (and by whom) | info (logged) |
 
+The discovery alert counts as recovered (so a new failure is told at once) only
+when the Railway window has no error lines and Brave has returned results today.
+
 ## Approval policy
 
 Every pending recommendation gets exactly one outcome. The checks run in this
