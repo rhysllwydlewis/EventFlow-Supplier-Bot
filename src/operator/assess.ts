@@ -138,6 +138,16 @@ export function discoveryFindings(railway: RailwayObservation | null): Finding[]
   return [{ severity: 'alert', code: DISCOVERY_FAILING_CODE, message: `supplier discovery is failing (${refusal}); check the Brave account and BRAVE_API_KEY` }];
 }
 
+// REMOVED counts only for the always-on services: it means nothing is running.
+export function deploymentFindings(railway: RailwayObservation | null): Finding[] {
+  return (railway?.services ?? [])
+    .filter(service => {
+      const state = service.status.toUpperCase();
+      return BAD_DEPLOY_STATES.has(state) || (state === 'REMOVED' && EXPECTED_RAILWAY_SERVICES.includes(service.name));
+    })
+    .map(service => ({ severity: 'alert', code: 'deploy_bad', message: `Railway ${service.name} latest deployment is ${service.status}` }));
+}
+
 export function assess(input: AssessInput): Finding[] {
   const { status, compliance, agentLog, health, ready, railway, previousSettings, now } = input;
   const findings: Finding[] = [];
@@ -196,11 +206,7 @@ export function assess(input: AssessInput): Finding[] {
   }
 
   if (railway) {
-    for (const service of railway.services) {
-      if (BAD_DEPLOY_STATES.has(service.status.toUpperCase())) {
-        add('alert', 'deploy_bad', `Railway ${service.name} latest deployment is ${service.status}`);
-      }
-    }
+    findings.push(...deploymentFindings(railway));
     for (const expected of EXPECTED_RAILWAY_SERVICES) {
       if (!railway.services.some(service => service.name === expected)) {
         add('warn', 'railway_incomplete', `Railway observation has no entry for ${expected}`);

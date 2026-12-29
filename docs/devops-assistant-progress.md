@@ -1247,3 +1247,27 @@ today) was read only; its code and alert were not changed.
   is live; Brave 402 at 08:43 UTC today (#177); the supervisor is still
   `call_failed` (#179).
 
+
+### 2026-12-28 — production offline; operator now alerts on removed deployments (PR #193, merged)
+
+Inspected `origin/main` f444139e before the change, 0c166142 after merge. Only
+other open PR is #164 (rebrand, draft) — manual work, left untouched.
+`claude/supplier-bot-operator` (ran today) was read only.
+
+- **Production is offline** since about 2026-12-27 19:30 UTC: the site and
+  Supplier-Bot control returned 404 `Application not found` between 09:05 and 09:20 UTC today.
+  Tracked in rhysllwydlewis/EventFlow#1980; the owner was sent a notification.
+  Owner only: check Railway notices and billing, redeploy databases first, then
+  apps from current `main`, then check the data. Nothing on Railway was changed.
+- **PR #193**: the operator now alerts on a `REMOVED` control or worker
+  deployment, and writes a log and alert when the control host cannot be reached
+  (it used to exit with neither). Reporting only.
+- `npm run check`: Test Files 70 passed (70), Tests 610 passed (610).
+- Review: Codex on d583b875, no findings; cold subagent reviews of d583b875 and
+  4e0bdb77, findings fixed; the last small fix (3d2a9d5a) had self-review only.
+  `verify` and GitGuardian passed on that head; `verify` passed on main.
+- `npm audit`: 3 (1 moderate, 2 critical), vitest/tinypool only, needs the major
+  bump; `npm audit --omit=dev`: 0. `npm outdated`: 17 packages behind; none bumped.
+- Probe: newest GitHub deployment is still 44578a27 (2026-12-15, #174). #177 and
+  #179 (Brave 402, OpenAI 401) cannot be rechecked while the bot is offline.
+- Left alone: a staged Railway environment patch from 2026-11-07; #183.

@@ -46,7 +46,7 @@ status of the control and worker services and a count of recent error lines.
 
 | Finding | Severity |
 | --- | --- |
-| control `/health` or `/ready` failing, no fresh worker, idle alert, emergency stop, bad Railway deployment (FAILED/CRASHED), operator cannot log in, control API erroring after login | **alert** (notifies the owner) |
+| control `/health` or `/ready` failing, no fresh worker, idle alert, emergency stop, bad Railway deployment (FAILED/CRASHED, or REMOVED for control or worker), operator cannot log in, control API erroring after login | **alert** (notifies the owner) |
 | the AI supervisor's last 4 or more AI cycles all failed (`call_failed` / `circuit_open` / `openai_not_configured`) | **alert**, notified when first seen, then weekly and alongside any other notification |
 | the Railway error samples show discovery refused: no Brave key, or Brave Search HTTP 401/402/403 | **alert**, notified when first seen, then weekly and alongside any other notification |
 | bot paused/stopped, queue backlog > 100, supervisor silent > 13h or skipping cycles, AI spend ≥ 80% of the soft cap, compliance backlog or unreadable, Railway error lines, Railway report missing the control or worker service | warn (logged) |
@@ -134,7 +134,8 @@ steps:
 2. `npm ci && npm run build`.
 3. Railway pass using read-only tools only (deployment status and recent error
    lines for `supplier-bot-control` and `supplier-bot-worker` in production);
-   write the observation JSON, putting up to 5 of the newest error lines
+   write the observation JSON, giving each service the status of its newest
+   deployment (including `REMOVED`), and putting up to 5 of the newest error lines
    in `recentErrors.samples`; the discovery alert reads them. Make each a short
    extract (under 250 characters; over 300 rejects the whole file) that carries
    `err.message`, because the log `message` alone says only "Supplier Bot job
