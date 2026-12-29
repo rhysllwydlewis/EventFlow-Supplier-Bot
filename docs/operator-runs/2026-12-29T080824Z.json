@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-29T080824Z",
+  "startedAt": "2026-12-29T08:08:24.246Z",
+  "applied": true,
+  "controlHost": "supplier-bot-control-production.up.railway.app",
+  "railway": {
+    "checkedAt": "2026-12-29T08:08:24Z",
+    "services": [
+      {
+        "name": "supplier-bot-control",
+        "status": "REMOVED",
+        "commit": "44578a27",
+        "deployedAt": "2026-12-15T18:03:55Z"
+      },
+      {
+        "name": "supplier-bot-worker",
+        "status": "REMOVED",
+        "commit": "44578a27",
+        "deployedAt": "2026-12-15T18:03:55Z"
+      }
+    ],
+    "recentErrors": {
+      "count": 0,
+      "windowHours": 24,
+      "samples": []
+    },
+    "notes": [
+      "Both latest deployments REMOVED at 2026-12-27T19:30Z; eventflow and supplier-bot-quality-audit deployments removed in the same minute."
+    ]
+  },
+  "finishedAt": "2026-12-29T08:08:24.617Z",
+  "botVersion": null,
+  "settings": null,
+  "supervisor": {
+    "lastCycleAt": null,
+    "lastKind": null,
+    "lastSkippedReason": null
+  },
+  "queues": {},
+  "metrics": {},
+  "compliance": null,
+  "findings": [
+    {
+      "severity": "alert",
+      "code": "operator_cannot_login",
+      "message": "login failed with HTTP 404"
+    },
+    {
+      "severity": "alert",
+      "code": "control_unhealthy",
+      "message": "control /health returned HTTP 404"
+    },
+    {
+      "severity": "alert",
+      "code": "deploy_bad",
+      "message": "Railway supplier-bot-control latest deployment is REMOVED"
+    },
+    {
+      "severity": "alert",
+      "code": "deploy_bad",
+      "message": "Railway supplier-bot-worker latest deployment is REMOVED"
+    }
+  ],
+  "recommendations": [],
+  "counts": {
+    "pending": 0,
+    "approved": 0,
+    "dismissed": 0,
+    "escalated": 0
+  },
+  "ownerQueue": [],
+  "notifyOwner": {
+    "needed": true,
+    "reasons": [
+      "ALERT operator_cannot_login: login failed with HTTP 404",
+      "ALERT control_unhealthy: control /health returned HTTP 404",
+      "ALERT deploy_bad: Railway supplier-bot-control latest deployment is REMOVED",
+      "ALERT deploy_bad: Railway supplier-bot-worker latest deployment is REMOVED"
+    ]
+  },
+  "lastOwnerNotifiedAt": "2026-12-29T08:08:24.246Z"
+}
