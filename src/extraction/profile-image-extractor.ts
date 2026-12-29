@@ -4,6 +4,7 @@ import {
   type SupplierMediaEvidence,
 } from '../domain/supplier-media.js';
 import { decodeHtmlEntities } from './html-entities.js';
+import { isViewerPageUrl } from './viewer-url.js';
 
 const MIN_PROFILE_IMAGE_SCORE = 76;
 const LOGO_HINT_RE = /\b(logo|brand|branding|site[-_ ]?identity|wordmark)\b/i;
@@ -96,6 +97,7 @@ function resolveImageUrl(raw: string, pageUrl: string): URL | null {
   try {
     const url = new URL(value, pageUrl);
     if (!['http:', 'https:'].includes(url.protocol)) return null;
+    if (isViewerPageUrl(url)) return null;
     url.hash = '';
     if (url.href.length > 2_048) return null;
     return url;
