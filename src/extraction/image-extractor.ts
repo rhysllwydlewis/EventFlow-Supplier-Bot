@@ -4,6 +4,7 @@ import {
   type SupplierMediaEvidence,
 } from '../domain/supplier-media.js';
 import { decodeHtmlEntities } from './html-entities.js';
+import { isViewerPageUrl } from './viewer-url.js';
 
 const MAX_MEDIA_EVIDENCE = 20;
 const MIN_ACCEPTED_SCORE = 45;
@@ -59,6 +60,7 @@ function resolveImageUrl(raw: string | undefined, pageUrl: string): URL | null {
   try {
     const url = new URL(value, pageUrl);
     if (!['http:', 'https:'].includes(url.protocol)) return null;
+    if (isViewerPageUrl(url)) return null;
     url.hash = '';
     if (url.href.length > 2_048) return null;
     return url;

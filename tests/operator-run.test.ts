@@ -352,8 +352,11 @@ describe('runOperator: refused discovery', () => {
     ...(samples ? { recentErrors: { count: samples.length, windowHours: 24, samples } } : {}),
   });
 
+  const withResults = (braveResultsSeenToday: number) => () =>
+    new FakeClient({ status: status({}, { metrics: { braveSearchesToday: 4, braveResultsSeenToday } }) });
+
   // One applied run per day; `undefined` is a run with no error lines supplied.
-  async function days(samples: Array<string[] | undefined>, fake = () => new FakeClient()): Promise<string[][]> {
+  async function days(samples: Array<string[] | undefined>, fake = withResults(40)): Promise<string[][]> {
     const reasons: string[][] = [];
     for (const [day, lines] of samples.entries()) {
       const options = opts(true, { railway: observation(lines), now: () => NOW + day * 86_400_000 });
@@ -388,6 +391,11 @@ describe('runOperator: refused discovery', () => {
 
   it('does not treat a sample without the Brave line as recovery', async () => {
     const reasons = await days([[refused()], ['crawl: page timed out'], [refused()]]);
+    expect(reasons.map(item => item.length)).toEqual([1, 0, 0]);
+  });
+
+  it('keeps the clock through an empty window when Brave has returned nothing today', async () => {
+    const reasons = await days([[refused()], [], [refused()]], withResults(0));
     expect(reasons.map(item => item.length)).toEqual([1, 0, 0]);
   });
 

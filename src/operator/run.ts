@@ -344,11 +344,14 @@ export async function runOperator(client: ControlClient, baseUrl: string, option
       notifyOwner,
       lastOwnerNotifiedAt: ownerNotifiedAt(notifyOwner, previous, startedAt),
       supervisorFailureNotifiedAt: standingNotifiedAt(SUPERVISOR_FAILING_CODE, findings, notifyOwner, previous, startedAt),
-      // Only a window with no errors at all shows recovery. Otherwise the Brave
-      // line may just be missing from the few samples, so keep the clock.
+      // Recovery needs a window with no errors (the Brave line may just be missing
+      // from the few samples) and results from Brave today: a wrong log filter
+      // also reports no errors. Refused searches are counted but return nothing.
       discoveryFailureNotifiedAt:
         standingNotifiedAt(DISCOVERY_FAILING_CODE, findings, notifyOwner, previous, startedAt) ??
-        (railway?.recentErrors?.count === 0 ? null : (previous?.discoveryFailureNotifiedAt ?? null)),
+        (railway?.recentErrors?.count === 0 && (status.metrics.braveResultsSeenToday ?? 0) > 0
+          ? null
+          : (previous?.discoveryFailureNotifiedAt ?? null)),
     };
   } finally {
     await client.logout();

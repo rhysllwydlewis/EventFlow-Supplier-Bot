@@ -125,6 +125,8 @@ whole point of Shadow-first design is caution before real supplier contact.
   this). The empty result also cleared `discoveryFailureNotifiedAt`, which reads
   as a recovery. A code guard (e.g. do not treat zero errors with zero Brave
   results as recovery) is a candidate for a day the operator area is idle.
+  **Guard added 2026-12-29, PR #196** (merged). Results earlier in the same UTC
+  day still count, so it does not cover every wrong-filter case.
 
 ## Session log
 
@@ -1271,3 +1273,27 @@ other open PR is #164 (rebrand, draft) — manual work, left untouched.
 - Probe: newest GitHub deployment is still 44578a27 (2026-12-15, #174). #177 and
   #179 (Brave 402, OpenAI 401) cannot be rechecked while the bot is offline.
 - Left alone: a staged Railway environment patch from 2026-11-07; #183.
+
+### 2026-12-29 — operator recovery check tightened (PR #196, merged); production still offline
+
+Inspected `origin/main` e79edde7 before the change, b2624ed1 after merge. Only
+other open PR is #164 (rebrand) — manual work, left untouched.
+`claude/supplier-bot-operator` (ran today) was read only.
+
+- **PR #196**: an empty Railway error window only counts as discovery recovery
+  when Brave has also returned results in the current UTC day. Reporting only.
+- `npm run check`: Test Files 70 passed (70), Tests 611 passed (611), build ok.
+  The new test fails without the fix.
+- Review: Codex on 7a0472c8 (no findings) and a cold subagent review (two
+  low-severity limits, recorded in the PR and `docs/OPERATOR.md`); the final
+  one-line docs edit was self-reviewed. `verify` and GitGuardian passed on head
+  cfcf886e; `verify` passed on main.
+- **Still broken, owner only**: every production service in the Railway EventFlow
+  project is offline, databases included (checked about 09:06 UTC);
+  `event-flow.co.uk` returns 404 `Application not found`
+  (rhysllwydlewis/EventFlow#1980). The staged patch from 2026-11-07 is still
+  there; Railway reports no changes in it. Nothing on Railway was changed.
+- `npm audit`: 3 (1 moderate, 2 critical), vitest/tinypool, needs the major bump.
+  `npm outdated`: 17 packages behind; none bumped.
+- Probe: the Railway environment status above; operator run 2026-12-29 08:08 UTC
+  also reports control and worker `REMOVED`.
