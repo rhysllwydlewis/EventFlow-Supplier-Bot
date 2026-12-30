@@ -1297,3 +1297,24 @@ other open PR is #164 (rebrand) — manual work, left untouched.
   `npm outdated`: 17 packages behind; none bumped.
 - Probe: the Railway environment status above; operator run 2026-12-29 08:08 UTC
   also reports control and worker `REMOVED`.
+
+### 2026-12-30 — dev-only minimatch patch (PR #200); production still offline
+
+Inspected `origin/main` 64eda13b. Only other open PR is #164 (rebrand, draft) —
+manual work, left untouched. The other routine's image-extraction change (#198,
+2026-12-29) was not touched.
+
+- **PR #200**: lockfile-only `npm audit fix` for a new dev-only `minimatch`
+  advisory. Resolved with `--before=2026-12-27`, because the newest fixed
+  release was under a day old.
+- `npm run check`: Test Files 71 passed (71), Tests 629 passed (629), build ok.
+- Review: cold subagent review of 19763238, no findings.
+- `npm audit`: 4 before the patch, 3 after (1 moderate, 2 critical,
+  vitest/tinypool, needs the major bump); `--omit=dev`: 0. `npm outdated`: 17
+  packages behind; none bumped.
+- Probe: all 8 services in the Railway EventFlow production environment report
+  `offline` (about 09:10 UTC) and `event-flow.co.uk` returns 404. All four
+  volumes are still listed. rhysllwydlewis/EventFlow#1980 is still open with no
+  comments. Nothing on Railway was changed.
+- Newly examined: the Railway volume list; control auth, the Mongo lease and the
+  hard-reset collection list (no defects found).
