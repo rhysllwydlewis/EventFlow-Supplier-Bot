@@ -1031,3 +1031,13 @@ queue still blocked on credentials.
 - 0 fixed / 0 written / 0 unpublished, no crawl budget spent.
 - **Next run:** once production is back, compare the queue and published count with 12-27 (208 published, 1 needing work) before writing anything.
 - **Still open (owner):** EventFlow#1980; Hensol Castle's photos; Le Public Space's profile photo; #183; #177 (Brave 402); #174 (deploys); the three demo suppliers from 12-25.
+
+**2026-12-30 (scheduled, unattended)** — Production still offline; no queue, nothing re-crawled or written. One small code fix.
+
+- Activity check: today's commits are the Dev-Ops advisory patch and handoff (#200); one open PR, #164 (owner's rename, last updated 12-27) — left alone.
+- Audit queue: **not read**. `/api/health` and the home page returned 404 "Application not found" about 18:00 UTC, and the latest EventFlow Railway deployments are all REMOVED. Nothing on Railway was changed. Tracked in rhysllwydlewis/EventFlow#1980.
+- **Fixed in code** ([#201](https://github.com/rhysllwydlewis/EventFlow-Supplier-Bot/pull/201), merged after `verify` and GitGuardian passed on its head): shadow profiles are now cleared of Google Drive viewer links when read, so compliance, package matching and EventFlow payloads no longer treat them as photos. Not live until deploys resume.
+- **Still not repaired:** media already stored on EventFlow changes only on a refresh or republish, and EventFlow counts any non-empty URL as a photo, so Le Public Space (`sup_bot_0423332af780bd3037d8b7ed`) will not queue for this. Same limit as the dead-URL backlog item.
+- 0 fixed / 0 written / 0 unpublished, no crawl budget spent.
+- **Next run:** once production is back, compare the queue and published count with 12-27 (208 published, 1 needing work) before writing anything.
+- **Still open (owner):** EventFlow#1980; Hensol Castle's photos; Le Public Space's profile photo; #183; #177 (Brave 402); #174 (deploys); the three demo suppliers from 12-25.
