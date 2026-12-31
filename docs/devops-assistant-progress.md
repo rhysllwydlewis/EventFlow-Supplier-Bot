@@ -1318,3 +1318,26 @@ manual work, left untouched. The other routine's image-extraction change (#198,
   comments. Nothing on Railway was changed.
 - Newly examined: the Railway volume list; control auth, the Mongo lease and the
   hard-reset collection list (no defects found).
+
+### 2026-12-31 — dev-only js-yaml patch; production still offline
+
+Inspected `origin/main` f69c0133. Only other open PR is #164 (rebrand) —
+manual work, left untouched. The other routines' changes (#202 merged
+2026-12-30, the 2026-12-31 operator run) were read only.
+
+- Lockfile-only `npm audit fix`: `js-yaml` 4.3.2 to 4.3.3 (GHSA-2xrw-5p2q-h55j,
+  high, dev-only via eslint; 4.3.3 was published 2026-12-06).
+- `npm run check`: Test Files 72 passed (72), Tests 631 passed (631), build ok.
+- Review: cold subagent review of 388287c7, no findings.
+- `npm audit`: 4 before the patch, 3 after (1 moderate, 2 critical, vitest
+  toolchain); `--omit=dev`: 0. `npm outdated`: 17 packages behind; none bumped.
+- Possible next item (from the reviewer, not verified): the vitest advisories may
+  be fixed in 4.1.x, so vitest 5 may not be needed. Either way it is a major bump
+  from `^3.2.0`.
+- **Still broken, owner only**: all 8 services in Railway EventFlow production
+  report `offline` (about 09:05 UTC) and `event-flow.co.uk` returns 404
+  (rhysllwydlewis/EventFlow#1980, open). The 2026-11-07 staged patch is still
+  there with no changes listed. Nothing on Railway was changed.
+- Probe: the Railway status above; operator run 2026-12-31 08:08 UTC also reports
+  control and worker `REMOVED` and login HTTP 404.
+- Newly examined: the `js-yaml` advisory and that operator run report.
