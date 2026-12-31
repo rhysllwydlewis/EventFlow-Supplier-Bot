@@ -1,10 +1,16 @@
 import type { Collection } from 'mongodb';
+import { withoutViewerPageMedia } from '../extraction/viewer-url.js';
 import { shadowProfileSchema, type ShadowProfile } from '../domain/shadow-profile.js';
 import { getDatabase } from '../lib/mongo.js';
 
 async function collection(): Promise<Collection<ShadowProfile>> {
   const db = await getDatabase();
   return db.collection<ShadowProfile>('shadow_profiles');
+}
+
+function parseStored(record: unknown): ShadowProfile {
+  const profile = shadowProfileSchema.parse(record);
+  return { ...profile, ...withoutViewerPageMedia(profile) };
 }
 
 export async function saveShadowProfile(profile: ShadowProfile): Promise<ShadowProfile> {
@@ -17,13 +23,13 @@ export async function saveShadowProfile(profile: ShadowProfile): Promise<ShadowP
 export async function getShadowProfile(candidateId: string): Promise<ShadowProfile | null> {
   const store = await collection();
   const record = await store.findOne({ candidateId });
-  return record ? shadowProfileSchema.parse(record) : null;
+  return record ? parseStored(record) : null;
 }
 
 export async function listShadowProfiles(limit = 100): Promise<ShadowProfile[]> {
   const store = await collection();
   const records = await store.find({}).sort({ generatedAt: -1 }).limit(Math.min(Math.max(limit, 1), 500)).toArray();
-  return records.map(record => shadowProfileSchema.parse(record));
+  return records.map(parseStored);
 }
 
 export async function getShadowProfilesForCandidateIds(candidateIds: string[]): Promise<ShadowProfile[]> {
@@ -31,7 +37,7 @@ export async function getShadowProfilesForCandidateIds(candidateIds: string[]): 
   if (ids.length === 0) return [];
   const store = await collection();
   const records = await store.find({ candidateId: { $in: ids } }).toArray();
-  return records.map(record => shadowProfileSchema.parse(record));
+  return records.map(parseStored);
 }
 
 export async function deleteShadowProfile(candidateId: string): Promise<boolean> {
