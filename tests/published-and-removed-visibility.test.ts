@@ -38,7 +38,7 @@ describe('Shadow profile review reflects real publication status', () => {
     expect(handler).toContain('listShadowProfiles(Math.min(limit * 5, 500))');
   });
 
-  it('exposes what has actually shipped to EventFlow, self-contained and reset-proof', () => {
+  it('exposes what has actually shipped to Event-Flow.co.uk, self-contained and reset-proof', () => {
     expect(server).toContain("app.get('/api/published-suppliers'");
     expect(server).toContain('listRecentPublishedSuppliers(');
     expect(publishedRepo).toContain('export async function listRecentPublishedSuppliers');
@@ -62,7 +62,7 @@ describe('Shadow profile review reflects real publication status', () => {
     expect(html).toContain("request('/api/published-suppliers?limit=20')");
     expect(html).toContain('id="removedRows"');
     expect(html).toContain("request('/api/removed-candidates?limit=20')");
-    expect(html).toContain('Published to EventFlow');
+    expect(html).toContain('Published to Event-Flow.co.uk');
     expect(html).toContain('Removed by you');
   });
 });

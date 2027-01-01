@@ -14,8 +14,8 @@ const pipelineSource = readFileSync('src/services/shadow-pipeline.service.ts', '
 const workerSource = readFileSync('src/worker/index.ts', 'utf8');
 const runtimeControlSource = readFileSync('src/services/runtime-control.service.ts', 'utf8');
 
-describe('Phase 2 EventFlow ingestion contract', () => {
-  it('keeps EventFlow integration optional and strongly secret-backed', () => {
+describe('Phase 2 Event-Flow.co.uk ingestion contract', () => {
+  it('keeps Event-Flow.co.uk integration optional and strongly secret-backed', () => {
     expect(envSource).toContain('EVENTFLOW_INTERNAL_BASE_URL');
     expect(envSource).toContain('EVENTFLOW_BOT_HMAC_SECRET: z.string().min(32).optional()');
     expect(ingestionSource).toContain("createHmac('sha256'");
@@ -34,7 +34,7 @@ describe('Phase 2 EventFlow ingestion contract', () => {
     expect(ingestionSource).toContain('compliance_not_publication_eligible');
   });
 
-  it('queues EventFlow publication only after dedup and compliance complete', () => {
+  it('queues Event-Flow.co.uk publication only after dedup and compliance complete', () => {
     const bodyStart = pipelineSource.indexOf('async function completeShadowProfile');
     const bodyEnd = pipelineSource.indexOf('export async function runShadowPipeline', bodyStart);
     const completeShadowProfile = pipelineSource.slice(bodyStart, bodyEnd);
@@ -172,7 +172,7 @@ describe('Phase 2 EventFlow ingestion contract', () => {
     expect(matchBlock).toContain("{ 'ingestion.nextRetryAt': { $lte: now } }");
   });
 
-  it('accepts both statuses EventFlow actually returns for a bot-sourced supplier', () => {
+  it('accepts both statuses Event-Flow.co.uk actually returns for a bot-sourced supplier', () => {
     // Production regression: EventFlow's ingestion route creates the supplier
     // as 'draft', then promotes it to 'active' in the same request via
     // ensurePublishedUnclaimedMarketplaceState() whenever a bot

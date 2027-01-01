@@ -25,7 +25,7 @@ describe('manual supplier seeding', () => {
     expect(checkIndex).toBeLessThan(allowanceIndex);
   });
 
-  it('rejects a domain that is already a published EventFlow supplier', () => {
+  it('rejects a domain that is already a published Event-Flow.co.uk supplier', () => {
     // A Hard Reset wipes candidate history so the operator can start over,
     // but must never make the bot forget a domain it has already published
     // -- otherwise a re-seed (deliberate or by an operator who's forgotten)

@@ -58,7 +58,7 @@ export async function seedCandidate(input: ManualSeedInput) {
   // would otherwise spend a full crawl/extraction/compliance cycle on a
   // supplier that's already published.
   if (await getPublishedSupplierByDomain(domain)) {
-    throw new Error('This domain is already a published EventFlow supplier');
+    throw new Error('This domain is already a published Event-Flow.co.uk supplier');
   }
 
   const existing = await getCandidateByCanonicalDomain(domain);

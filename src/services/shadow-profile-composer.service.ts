@@ -62,7 +62,7 @@ export function composeDeterministicDescription(input: {
 }): string {
   const locationPhrase = input.location ? ` serving ${input.location}` : '';
   const pricePhrase = input.priceInfo ? ` Advertised pricing: ${input.priceInfo}.` : '';
-  return `${input.businessName} is a ${input.category.toLowerCase()} supplier${locationPhrase}, listed on EventFlow from publicly available business information.${pricePhrase} This profile can be claimed by the business owner to add full details, packages and photos.`;
+  return `${input.businessName} is a ${input.category.toLowerCase()} supplier${locationPhrase}, listed on Event-Flow.co.uk from publicly available business information.${pricePhrase} This profile can be claimed by the business owner to add full details, packages and photos.`;
 }
 
 // Combine town/village with county when both are present (e.g. "Hensol,

@@ -37,7 +37,7 @@ function baseProfile(overrides: Partial<ShadowProfile> = {}): ShadowProfile {
     category: 'Venues',
     location: 'Cardiff',
     website: 'https://example-venue.test/',
-    description: 'Example Venue is a venues supplier serving Cardiff, listed on EventFlow from publicly available business information. This profile can be claimed by the business owner to add full details, packages and photos.',
+    description: 'Example Venue is a venues supplier serving Cardiff, listed on Event-Flow.co.uk from publicly available business information. This profile can be claimed by the business owner to add full details, packages and photos.',
     publicEmail: null,
     publicPhone: '029 2000 0000',
     advertisedPrices: [],
@@ -57,13 +57,13 @@ function baseProfile(overrides: Partial<ShadowProfile> = {}): ShadowProfile {
   };
 }
 
-describe('EventFlow audit-queue fetch', () => {
+describe('Event-Flow.co.uk audit-queue fetch', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it('keeps the excluded and missing-phone totals EventFlow reports', async () => {
+  it('keeps the excluded and missing-phone totals Event-Flow.co.uk reports', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
@@ -89,7 +89,7 @@ describe('EventFlow audit-queue fetch', () => {
     });
   });
 
-  it('signs the request the same way every other Supplier Bot -> EventFlow call does', async () => {
+  it('signs the request the same way every other Supplier Bot -> Event-Flow.co.uk call does', async () => {
     const fetchSpy = vi.fn().mockResolvedValue(
       jsonResponse(200, { totalPublished: 5, totalNeedingWork: 2, queue: [] }),
     );
@@ -169,7 +169,7 @@ describe('EventFlow audit-queue fetch', () => {
   });
 });
 
-describe('EventFlow quality-audit refresh', () => {
+describe('Event-Flow.co.uk quality-audit refresh', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -214,7 +214,7 @@ describe('EventFlow quality-audit refresh', () => {
     );
   });
 
-  it('nulls out a publicPhone longer than EventFlow\'s field, the same guard eventflow-ingestion.service.ts applies', async () => {
+  it('nulls out a publicPhone longer than Event-Flow.co.uk\'s field, the same guard eventflow-ingestion.service.ts applies', async () => {
     const fetchSpy = vi.fn().mockResolvedValue(
       jsonResponse(200, {
         supplierId: 'sup_bot_1',

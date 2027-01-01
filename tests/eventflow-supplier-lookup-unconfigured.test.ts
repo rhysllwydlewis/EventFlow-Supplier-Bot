@@ -8,12 +8,12 @@ import { eventFlowAlreadyHasSupplierForDomain } from '../src/services/eventflow-
 // tests/eventflow-supplier-lookup.test.ts, because that file's top-level
 // vi.mock of env.js (needed for its own tests) can't be reliably overridden
 // per-test with vi.doMock for just one case.
-describe('EventFlow pre-crawl supplier existence lookup, integration not configured', () => {
+describe('Event-Flow.co.uk pre-crawl supplier existence lookup, integration not configured', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('returns false without making any network call when EventFlow integration is not configured', async () => {
+  it('returns false without making any network call when Event-Flow.co.uk integration is not configured', async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
 

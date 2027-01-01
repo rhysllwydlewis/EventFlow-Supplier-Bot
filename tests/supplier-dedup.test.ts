@@ -9,7 +9,7 @@ function profile(overrides: Record<string, unknown> = {}) {
     category: 'Venues',
     location: 'Cardiff',
     website: 'https://example-manor.co.uk/',
-    description: 'Example Manor is listed by EventFlow as a venue supplier serving Cardiff with factual public business information.',
+    description: 'Example Manor is listed by Event-Flow.co.uk as a venue supplier serving Cardiff with factual public business information.',
     publicEmail: 'hello@example-manor.co.uk',
     publicPhone: '+44 29 2012 3456',
     advertisedPrices: [], services: ['Weddings'], packages: [], evidenceIds: ['e1','e2'],

@@ -7,7 +7,7 @@ const ingestionSource = readFileSync('src/services/eventflow-ingestion.service.t
 const normalPublicationSource = readFileSync('src/services/eventflow-publication.service.ts', 'utf8');
 const entrySource = readFileSync('src/control/entry.ts', 'utf8');
 
-describe('one-profile EventFlow production pilot', () => {
+describe('one-profile Event-Flow.co.uk production pilot', () => {
   it('is pinned to one known supplier and durable one-profile state', () => {
     expect(pilotSource).toContain("const PILOT_DOMAIN = 'hensolcastle.com'");
     expect(pilotSource).toContain('getCandidateByCanonicalDomain(PILOT_DOMAIN)');
@@ -74,7 +74,7 @@ describe('one-profile EventFlow production pilot', () => {
     expect(pilotSource).not.toContain("if (settings.mode === 'off') return 'bot_off'");
   });
 
-  it('uses the exact EventFlow public profile path and repairs an already-published legacy pilot state', () => {
+  it('uses the exact Event-Flow.co.uk public profile path and repairs an already-published legacy pilot state', () => {
     expect(ingestionSource).toContain('publicProfilePath: z.string().regex');
     expect(ingestionSource).toContain('publicProfilePath: parsed.publicProfilePath ?? null');
     expect(pilotSource).toContain('if (!state?.publicProfilePath || state.status !== \'published\') return null');

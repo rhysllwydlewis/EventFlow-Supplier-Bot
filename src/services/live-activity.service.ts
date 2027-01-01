@@ -14,7 +14,7 @@ const QUEUE_VERBS: Record<(typeof ACTIVITY_QUEUES)[number], string> = {
   discovery: 'Searching for suppliers',
   crawl: 'Crawling',
   browserCrawl: 'Crawling (browser)',
-  publication: 'Publishing to EventFlow',
+  publication: 'Publishing to Event-Flow.co.uk',
 };
 
 export interface LiveActivityEntry {

@@ -26,25 +26,25 @@ const { eventFlowAlreadyHasSupplierForDomain } = await import(
   '../src/services/eventflow-supplier-lookup.service.js'
 );
 
-describe('EventFlow pre-crawl supplier existence lookup', () => {
+describe('Event-Flow.co.uk pre-crawl supplier existence lookup', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it('returns true when EventFlow reports the domain already has a supplier', async () => {
+  it('returns true when Event-Flow.co.uk reports the domain already has a supplier', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, { exists: true })));
 
     await expect(eventFlowAlreadyHasSupplierForDomain('already-live.example')).resolves.toBe(true);
   });
 
-  it('returns false when EventFlow reports no supplier for the domain', async () => {
+  it('returns false when Event-Flow.co.uk reports no supplier for the domain', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, { exists: false })));
 
     await expect(eventFlowAlreadyHasSupplierForDomain('new-domain.example')).resolves.toBe(false);
   });
 
-  it('signs the request the same way every other Supplier Bot -> EventFlow call does', async () => {
+  it('signs the request the same way every other Supplier Bot -> Event-Flow.co.uk call does', async () => {
     const fetchSpy = vi.fn().mockResolvedValue(jsonResponse(200, { exists: false }));
     vi.stubGlobal('fetch', fetchSpy);
 

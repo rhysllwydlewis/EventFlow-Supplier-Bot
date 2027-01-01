@@ -256,8 +256,8 @@ async function start(): Promise<void> {
     );
 
   await runOneProfileEventFlowPilot()
-    .then(outcome => logger.info({ oneProfilePilot: outcome }, 'One-profile EventFlow pilot evaluated'))
-    .catch(error => logger.error({ err: error }, 'One-profile EventFlow pilot failed'));
+    .then(outcome => logger.info({ oneProfilePilot: outcome }, 'One-profile Event-Flow.co.uk pilot evaluated'))
+    .catch(error => logger.error({ err: error }, 'One-profile Event-Flow.co.uk pilot failed'));
 
   if (!autostartOutcome?.started) {
     await schedulePhase3RecoveryPlanning('phase3-recovery-startup').catch(error =>
@@ -285,7 +285,7 @@ async function start(): Promise<void> {
   const pilotTimer = setInterval(() => {
     void runOneProfileEventFlowPilot()
       .then(() => writePublicPhase3Progress())
-      .catch(error => logger.error({ err: error }, 'One-profile EventFlow pilot reconcile failed'));
+      .catch(error => logger.error({ err: error }, 'One-profile Event-Flow.co.uk pilot reconcile failed'));
   }, ONE_PROFILE_PILOT_RECONCILE_MS);
   pilotTimer.unref();
 

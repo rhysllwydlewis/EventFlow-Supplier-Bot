@@ -186,7 +186,7 @@ export async function ingestShadowProfileToEventFlow(input: {
     };
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'eventflow_ingestion_failed';
-    logger.error({ err: error, candidateId: input.profile.candidateId }, 'EventFlow ingestion failed');
+    logger.error({ err: error, candidateId: input.profile.candidateId }, 'Event-Flow.co.uk ingestion failed');
     await recordAuditEvent('eventflow-ingestion', 'eventflow.ingestion_failed', {
       candidateId: input.profile.candidateId,
       reason,

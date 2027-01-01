@@ -66,7 +66,7 @@ describe('Phase 1 standalone autonomy contract', () => {
     expect(controlServer).not.toContain("app.get('*'");
   });
 
-  it('contains no Phase 1 EventFlow production publishing implementation', () => {
+  it('contains no Phase 1 Event-Flow.co.uk production publishing implementation', () => {
     expect(pipeline).not.toContain('EVENTFLOW_INTERNAL_BASE_URL');
     expect(pipeline).not.toContain('EVENTFLOW_BOT_HMAC_SECRET');
   });
