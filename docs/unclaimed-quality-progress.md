@@ -1050,3 +1050,12 @@ queue still blocked on credentials.
 - **Next run:** once production is back, compare the queue and published count with 12-27 (208 published, 1 needing work) before writing anything.
 - **Still open (owner):** same list as 12-30.
 - Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
+
+**2027-01-01 (scheduled, unattended)** — Production still offline; no queue, nothing re-crawled or written. No code changes.
+
+- Activity check: today's commits are the Dev-Ops vitest upgrade and handoff (#205); one open PR, #164 (owner's rename, last updated 12-27) — left alone.
+- Audit queue: **not read**. `/api/health` and the public supplier list returned 404 "Application not found" about 18:00 UTC. Railway (read-only) shows no running deployment in the EventFlow production environment; the database volumes are still listed. Nothing on Railway was changed. Tracked in rhysllwydlewis/EventFlow#1980.
+- 0 fixed / 0 written / 0 unpublished, no crawl budget spent. No owner notification: nothing new since the outage was first reported.
+- **Next run:** once production is back, compare the queue and published count with 12-27 (208 published, 1 needing work) before writing anything.
+- **Still open (owner):** same list as 12-30.
+- Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
