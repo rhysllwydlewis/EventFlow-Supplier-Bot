@@ -1059,3 +1059,15 @@ queue still blocked on credentials.
 - **Next run:** once production is back, compare the queue and published count with 12-27 (208 published, 1 needing work) before writing anything.
 - **Still open (owner):** same list as 12-30.
 - Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
+
+**2027-01-02 (scheduled, unattended)** — Production site back; queue read again; nothing re-crawled or written. No code changes.
+
+- Activity check: the only other open PR here is #164 (owner's rename) — left alone. The owner was deploying on Railway from about 17:44 to 17:55 UTC, minutes before this run, so nothing there was touched.
+- `/api/health` returned 200 about 18:02 UTC with MongoDB connected. Public list: 278 suppliers, 208 of them `sup_bot_`.
+- Queue: 208 published, **1 needing work**, `totalMissingPhone` 30 (not scored): hensolcastle.com (`sup_bot_5e73bbe133012097df2d75bb`, `missingTags`). Same counts as the 12-27 baseline. Not re-crawled: the gap cannot be closed (see "Discovered along the way").
+- **Bot services still not running** (read-only, about 18:03 UTC): `supplier-bot-control`, `-worker`, `-mongo`, `-redis` and `-quality-audit` have no running deployment. So no discovery and no 14:00 UTC audit cron, and the run-state live-write gate cannot be read.
+- Still listed: Dragon Water Services and Celtica Education (#183), Hensol Castle and Le Public Space with the same stored photo URLs, and the three demo suppliers. Photo URLs were not re-fetched.
+- 0 fixed / 0 written / 0 unpublished, no crawl budget spent.
+- **Next run:** check the bot services are running before relying on discovery or the cron.
+- **Still open (owner):** start the bot services; Hensol Castle's photos; Le Public Space's profile photo; #183; #177 (Brave 402, not re-checked); the three demo suppliers from 12-25.
+- Docs-only PR; merge only after `verify` and GitGuardian report on its head (see PR).
