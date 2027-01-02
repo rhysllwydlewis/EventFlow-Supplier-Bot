@@ -66,16 +66,35 @@ function ruleRegex(pattern: string): RegExp {
   return new RegExp(`^${source}${endAnchored ? '$' : ''}`);
 }
 
-export function robotsAllows(policy: RobotsPolicy, url: string | URL): boolean {
-  const target = url instanceof URL ? url : new URL(url);
-  const path = `${target.pathname}${target.search}` || '/';
+// Puts a rule pattern and a request path into one percent-encoding (RFC 9309
+// section 2.2.2), so "/café", "/caf%c3%a9" and the crawled "/caf%C3%A9" all match.
+function normalizeEncoding(value: string): string {
+  return value
+    .replace(/[^\x21-\x7e]|["<>`{}]/gu, char =>
+      [...Buffer.from(char, 'utf8')].map(byte => `%${byte.toString(16).padStart(2, '0')}`).join(''),
+    )
+    .replace(/%([0-9a-f]{2})/gi, (_, hex: string) => {
+      const char = String.fromCharCode(parseInt(hex, 16));
+      return /[A-Za-z0-9\-._~]/.test(char) ? char : `%${hex.toUpperCase()}`;
+    });
+}
+
+function rulesAllow(rules: RobotsPolicy['rules'], path: string): boolean {
   let best: { allow: boolean; length: number } | null = null;
-  for (const rule of policy.rules) {
+  for (const rule of rules) {
     if (!ruleRegex(rule.pattern).test(path)) continue;
     const length = rule.pattern.replace(/[*$]/g, '').length;
     if (!best || length > best.length || (length === best.length && rule.allow)) best = { allow: rule.allow, length };
   }
   return best?.allow ?? true;
+}
+
+export function robotsAllows(policy: RobotsPolicy, url: string | URL): boolean {
+  const target = url instanceof URL ? url : new URL(url);
+  const path = `${target.pathname}${target.search}` || '/';
+  const normalizedRules = policy.rules.map(rule => ({ allow: rule.allow, pattern: normalizeEncoding(rule.pattern) }));
+  // Both readings must permit the URL, so normalising can only ever block more.
+  return rulesAllow(policy.rules, path) && rulesAllow(normalizedRules, normalizeEncoding(path));
 }
 
 export async function fetchRobotsPolicy(rootUrl: string | URL): Promise<RobotsPolicy> {
