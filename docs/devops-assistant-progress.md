@@ -128,6 +128,11 @@ whole point of Shadow-first design is caution before real supplier contact.
   **Guard added 2026-12-29, PR #196** (merged). Results earlier in the same UTC
   day still count, so it does not cover every wrong-filter case.
 
+- 2027-01-01: under shuffled test order on `b2d98040`, `eventflow-quality-audit`
+  "reports failed and logs on a network error" failed 2 of 25 runs in one batch
+  (seen by the PR #205 reviewer). Not seen after the vitest 4 upgrade; cause not
+  found. Normal ordered runs pass.
+
 ## Session log
 
 ### 2026-12-10 — quiet cycle
@@ -1341,3 +1346,27 @@ manual work, left untouched. The other routines' changes (#202 merged
 - Probe: the Railway status above; operator run 2026-12-31 08:08 UTC also reports
   control and worker `REMOVED` and login HTTP 404.
 - Newly examined: the `js-yaml` advisory and that operator run report.
+
+### 2027-01-01 — vitest 4.1.12 (PR #205); production still offline
+
+Inspected `origin/main` b2d98040. Only other open PR is #164 (rebrand) — manual
+work, left untouched.
+
+- **PR #205**: vitest 3.2.7 to 4.1.12, clearing the last 3 dev-only advisories
+  (2 critical `tinypool`, 1 moderate `@vitest/mocker`). Vite stays 7.3.8; no
+  production package changes.
+- npm 10.9.9 crashes resolving this upgrade (`reading 'edgesOut'`), so the
+  lockfile was written with `npx npm@11`; `npm ci` on npm 10 installs it cleanly.
+- `npm run check`: Test Files 72 passed (72), Tests 631 passed (631), build ok.
+- Review: cold subagent review and Codex on d5fb3ea, no findings.
+- `npm audit`: 3 before, 0 after. `npm outdated` (before): 17 packages behind;
+  only vitest bumped.
+- **Still broken, owner only**: all 8 services in Railway EventFlow production
+  report `offline` (about 09:05 UTC) and `event-flow.co.uk` returns 404
+  (rhysllwydlewis/EventFlow#1980, open). `supplier-bot-mongo` carries 1 warning
+  (not examined). The 2026-11-07 staged patch is still there with no changes
+  listed. Nothing on Railway was changed.
+- Probe: the Railway status above; newest GitHub deployment is still 44578a27
+  (2026-12-15); `verify` on b2d98040 success.
+- Newly examined: vitest 4 behaviour against the existing tests; the 2026-12-30
+  comment on EventFlow#1980.
