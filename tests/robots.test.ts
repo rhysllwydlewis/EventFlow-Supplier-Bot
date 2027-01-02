@@ -26,6 +26,18 @@ Sitemap: https://example.com/sitemap.xml
     expect(robotsAllows(policy, 'https://example.com/packages/public')).toBe(true);
   });
 
+  it('matches wildcards and end anchors, quickly even for hostile patterns', () => {
+    const blocked = (pattern: string, path: string) =>
+      !robotsAllows(parseRobots(`User-agent: *\nDisallow: ${pattern}`, 'https://example.com/robots.txt'), `https://example.com${path}`);
+    expect(blocked('/*.pdf$', '/a/b.pdf')).toBe(true);
+    expect(blocked('/*.pdf$', '/a/b.pdf?x=1')).toBe(false);
+    expect(blocked('/a*a$', '/a')).toBe(false);
+    expect(blocked('/a$', '/ab')).toBe(false);
+    expect(blocked('/x*y*z', '/x-y-z-more')).toBe(true);
+    expect(blocked(`/${'*a'.repeat(20)}*b`, `/${'a'.repeat(2000)}`)).toBe(false);
+    expect(blocked(`/${'é'.repeat(8000)}`, '/x')).toBe(false);
+  });
+
   it('matches rules written with a different percent-encoding from the crawled URL', () => {
     const blocked = (pattern: string, path: string) =>
       !robotsAllows(parseRobots(`User-agent: *\nDisallow: ${pattern}`, 'https://example.com/robots.txt'), `https://example.com${path}`);
@@ -34,6 +46,8 @@ Sitemap: https://example.com/sitemap.xml
     expect(blocked('/my page', '/my%20page')).toBe(true);
     expect(blocked('/%7Estaff', '/~staff')).toBe(true);
     expect(blocked('/~staff', '/%7estaff')).toBe(true);
+    expect(blocked("/s?q=o'neil", "/s?q=o'neil")).toBe(true);
+    expect(blocked('/a|b', '/a%7Cb')).toBe(true);
     expect(blocked('/a%2Fb', '/a/b')).toBe(false);
   });
 
