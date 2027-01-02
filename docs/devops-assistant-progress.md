@@ -133,6 +133,11 @@ whole point of Shadow-first design is caution before real supplier contact.
   (seen by the PR #205 reviewer). Not seen after the vitest 4 upgrade; cause not
   found. Normal ordered runs pass.
 
+- 2027-01-02: `src/utils/url.ts` `canonicalDomain` keeps a trailing dot, so
+  `example.com.` would likely miss a suppression stored for `example.com` (read
+  from the code, not reproduced). Crawl-suppression behaviour, so hold any change
+  for human review.
+
 ## Session log
 
 ### 2026-12-10 — quiet cycle
@@ -1370,3 +1375,30 @@ work, left untouched.
   (2026-12-15); `verify` on b2d98040 success.
 - Newly examined: vitest 4 behaviour against the existing tests; the 2026-12-30
   comment on EventFlow#1980.
+
+### 2027-01-02 — robots.txt matching fixed (PR #207, merged); production still offline
+
+Inspected `origin/main` 8fbf980a. Only other open PR was #164 (rebrand) — manual
+work, left untouched. The other routine's areas (image and viewer-page media,
+quality audit) were not changed.
+
+- **PR #207**: robots.txt rules now match across percent-encodings (before,
+  `Disallow: /café` did not block the crawled URL), and `*` wildcards no longer
+  use a backtracking regex that a hostile file could use to stall the worker.
+  The new encoding pass can only block more. An `Allow` written in another
+  encoding still does not override a `Disallow`.
+- `npm run check`: Test Files 72 passed (72), Tests 634 passed (634), build ok.
+- Review: cold subagent review of 6d443de (findings fixed in 09aada9), Codex on
+  09aada9 with no findings; `verify` and GitGuardian passed on that head.
+- `npm audit`: 0 (`--omit=dev`: 0). `npm outdated`: 17 packages behind; none
+  bumped.
+- The 2027-01-01 flaky test note: the unpublish and quality-audit test files
+  passed 60 of 60 shuffled runs on 8fbf980a; cause still not found.
+- **Still broken, owner only**: all 8 services in Railway EventFlow production
+  report `offline` (about 09:08 UTC) and `event-flow.co.uk` returns 404
+  (rhysllwydlewis/EventFlow#1980, open). The 2026-11-07 staged patch is still
+  there with no changes listed. Nothing on Railway was changed.
+- Probe: the Railway status above; newest GitHub deployment is still 44578a27
+  (2026-12-15).
+- Newly examined: `src/crawler/robots.ts`, `safe-fetch.ts`, the manual seed
+  service and `utils/url.ts`.
